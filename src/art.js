@@ -54,7 +54,10 @@ export const palette = [
 export const names = {
   sofa:['Moss loveseat','Tangerine cloud','Oak daybed','Berry fan'],
   table:['Walnut tripod','Tulip table','Low tea table','Jewel tiers'],
-  single:['Sage quilt','Sunset bed','Low platform','Shell bed'],
+  bed:['Classic linen','Sleek platform','Low timber','Shell bed',
+    'Canopy bed','Channel headboard','Storage bed','Scalloped bed'],
+  single:['Sage quilt','Sunset bed','Low platform','Shell bed',
+    'Canopy single','Channel headboard','Storage single','Scalloped single'],
   desk:['Window desk','Studio desk','Trestle desk','Salon desk'],
   study:['Writing desk','Studio desk','Trestle desk','Salon desk'],
   plant:['Rubber tree','Potted palm','Olive sprig','Fanfare']
@@ -68,6 +71,9 @@ function add(parent,geo,color,x,y,z) {
   parent.add(m)
   return m
 }
+function namedMaterial(color,name) {
+  return new T.MeshStandardMaterial({color,roughness:.82,name})
+}
 function ball(p,c,x,y,z,a,b,h) {
   const m = add(p,sphere,c,x,y,z)
   m.scale.set(a,b,h)
@@ -75,6 +81,12 @@ function ball(p,c,x,y,z,a,b,h) {
 }
 function box(p,c,x,y,z,a,b,h,r=.025) {
   return add(p,new RoundedBoxGeometry(a,b,h,3,r),c,x,y,z)
+}
+export function sofaBlanket(x,y) {
+  const p=new T.Group(),blanket=namedMaterial(palette[0][1],'Couch blanket')
+  box(p,blanket,x-.38,y-.105,.555,.39,.45,.035,.025)
+  box(p,blanket,x-.38,y-.355,.44,.39,.12,.19,.025)
+  return p
 }
 function disc(p,c,x,y,z,r,h,base=r) {
   const m = add(p,new T.CylinderGeometry(r,base,h,40),c,x,y,z)
@@ -273,14 +285,15 @@ export function furniture(key,i) {
   const profile=(i-4)%5,frame=Math.floor((i-4)/5)
   const metal=new T.MeshStandardMaterial({color:frame===1?'#bf9559':'#64636a',metalness:.48,roughness:.28})
   const gold=i<4?'#ce903e':frame%2?metal:wood, retro=i===1, zen=i===2
-  if(key==='sofa' || key==='single') {
-    const bed=key==='single', w=bed?1.25:1.37, d=bed?2:.73
+  if(key==='sofa' || key==='single' || key==='bed') {
+    const bed=key!=='sofa', w=key==='bed'?1.8:bed?1.25:1.37, d=key==='bed'?2.26:bed?2:.73
     const y=bed?.9:-.29, h=zen?.19:.29
-    box(p,zen||profile===0?wood:seat,0,0,h,w,d,.22,zen||profile===0?.03:.11)
-    if(frame===2) box(p,wood,0,0,.125,w-.08,d-.08,.24)
-    if(frame===3) box(p,metal,0,0,.205,w+.01,d,.04)
+    const stand=namedMaterial(zen||profile===0?wood:seat,'Bed stand')
+    box(p,bed?stand:zen||profile===0?wood:seat,0,0,h,w,d,.22,zen||profile===0?.03:.11)
+    if(frame===2) box(p,bed?stand:wood,0,0,.125,w-.08,d-.08,.24)
+    if(frame===3) box(p,bed?stand:metal,0,0,.205,w+.01,d,.04)
     for(const s of [-1,1]) {
-      for(const j of [-1,1]) disc(p,zen?wood:gold,s*(w/2-.1),j*(d/2-.11),h/2,.032,h,.044)
+      for(const j of [-1,1]) disc(p,bed?stand:zen?wood:gold,s*(w/2-.1),j*(d/2-.11),h/2,.032,h,.044)
       if(!bed) {
         box(p,seat,s*.277,.04,h+.15,.55,.61,.19,.09)
         if(profile===0||profile===4){
@@ -309,15 +322,41 @@ export function furniture(key,i) {
       }
     }
     if(bed) {
-      box(p,cream,0,0,h+.21,w,1.94,.22,.1)
-      box(p,sage,0,-.25,h+.33,w,1.48,.14,.07)
-      box(p,pop,0,-.69,h+.385,w+.01,.46,.056)
-      box(p,cream,0,.64,h+.37,.85,.4,.18,.09)
+      const linen=namedMaterial(cream,'Bed linen')
+      const blanket=namedMaterial(sage,'Bed blanket')
+      const throwMat=namedMaterial(pop,'Bed throw')
+      const pillow=namedMaterial(cream,'Bed pillow')
+      box(p,linen,0,0,h+.21,w,1.94,.22,.1)
+      box(p,blanket,0,-.25,h+.33,w,1.48,.14,.07)
+      box(p,throwMat,0,-.69,h+.385,w+.01,.46,.056)
+      box(p,pillow,0,.64,h+.37,.85,.4,.18,.09)
+      if(i>=24){
+        if(i===24){
+          for(const sx of [-1,1]) for(const sy of [-1,1])
+            box(p,stand,sx*(w/2-.055),sy*(d/2-.055),h+.72,.07,.07,1.12,.025)
+          box(p,stand,0,0,h+1.28,w,.07,.07,.025)
+          box(p,stand,0,0,h+1.28,.07,d,.07,.025)
+        }else if(i===25){
+          box(p,stand,0,d/2-.04,h+.62,w+.04,.13,.92,.07)
+          for(let x=-1;x<=1;x++) box(p,stand,x*w*.28,d/2-.11,h+.62,.018,.025,.72,.008)
+        }else if(i===26){
+          box(p,stand,0,-d/2+.065,.22,w-.08,.12,.34,.025)
+          for(const sx of [-1,1]) box(p,stand,sx*w*.24,-d/2-.002,.23,w*.38,.025,.23,.015)
+        }else{
+          box(p,stand,0,d/2-.05,h+.58,w+.04,.14,.76,.08)
+          for(let x=-1;x<=1;x++) ball(p,stand,x*w*.28,d/2-.12,h+.95,.11,.06,.11)
+        }
+      }
     } else {
+      const pillows=[namedMaterial(pop,'Couch pillow 1'),namedMaterial(cream,'Couch pillow 2')]
+      const blanket=namedMaterial(sage,'Couch blanket')
+      box(p,blanket,-w*.28,-.105,h+.265,.39,.45,.035,.025)
+      box(p,blanket,-w*.28,-.355,h+.15,.39,.12,.19,.025)
       for(const s of [-1,1]){
-        if(frame===0) box(p,pop,s*.37,-.085,h+.39,.25,.11,.24,.035)
-        else if(frame===3) disc(p,s===1?sage:pop,s*.38,-.08,h+.35,.109,.33).rotation.z=Math.PI/2
-        else ball(p,s===1?pop:cream,s*.36,-.076,h+.38,.163,.086,.154).rotation.y=s*.26
+        const pillow=pillows[s===-1?0:1]
+        if(frame===0) box(p,pillow,s*.37,-.085,h+.39,.25,.11,.24,.035)
+        else if(frame===3) disc(p,pillow,s*.38,-.08,h+.35,.109,.33).rotation.z=Math.PI/2
+        else ball(p,pillow,s*.36,-.076,h+.38,.163,.086,.154).rotation.y=s*.26
       }
     }
   } else if(key==='plant') {

@@ -124,7 +124,7 @@ export function storedBy(k,items){
   }
   return ''
 }
-export const variants=k=>['sofa','table','single','desk','study','plant'].includes(k)||k.endsWith('Chair')
+export const variants=k=>['bed','sofa','table','single','desk','study','plant'].includes(k)||k.endsWith('Chair')
 export const rad=a=>a*Math.PI/180
 export function preset(style,night=false){
   const items={}
@@ -302,6 +302,7 @@ function upgradeRug(t){
 }
 export function restoreDesign(saved){
     const validIndex=n=>Number.isInteger(n)&&n>=0&&n<24
+    const validItemIndex=(key,n)=>validIndex(n)||(['bed','single'].includes(key)&&Number.isInteger(n)&&n>=24&&n<=27)
     if(!validIndex(saved.style)||typeof saved.night!=='boolean') throw Error('Unknown design')
     const result=preset(saved.style,saved.night)
     if(saved.time!==undefined){
@@ -343,12 +344,21 @@ export function restoreDesign(saved){
       const t=key==='rug'&&saved.version<5?upgradeRug(previous):
         key==='tank'&&previous?.d===.48?{...previous,d:base.d}:previous
       if(!t&&(rooms.Walls[key]||['makeup','pouffe','binA','binB','knitsA','knitsB','wardrobeBooks'].includes(key))) continue
-      if(![t.x,t.y,t.z,t.a,t.w,t.d].every(Number.isFinite)||!validIndex(t.i)||(!variants(key)&&t.i!==0)||
+      if(![t.x,t.y,t.z,t.a,t.w,t.d].every(Number.isFinite)||!validItemIndex(key,t.i)||(!variants(key)&&t.i!==0)||
          !(decor(key)?surfaceOptions(key).includes(t.parent):t.parent==='')||
          !Object.values(t.colors).every(c=>/^#[0-9a-f]{6}$/i.test(c))) throw Error(`Invalid ${key}`)
       const [minW,maxW,minD,maxD]=limits[key]||[base.w*100,base.w*100,base.d*100,base.d*100]
       if(t.w*100<minW-.001||t.w*100>maxW+.001||t.d*100<minD-.001||t.d*100>maxD+.001) throw Error(`Invalid size: ${key}`)
-      result.items[key]=fixed.has(key)?{...base,colors:t.colors}:t
+      const colors={...t.colors}
+      const aliases=key==='bed'?[['Bedroom - walnut bed frame','Bed stand'],['American walnut','Bed stand'],
+        ['Flax','Bed linen'],['Bedroom - ivory mattress','Bed linen'],['Olive cord','Bed pillow'],['Fired brick waffle','Bed blanket']]:
+        key==='single'?[['American walnut','Bed stand'],['Flax','Bed linen'],['Lichen plaster','Bed blanket']]:
+          key==='sofa'?[['Fired brick waffle','Couch pillow 1'],['Flax','Couch pillow 2']]:[]
+      for(const [oldLabel,newLabel] of aliases) if(colors[oldLabel]){
+        if(!colors[newLabel]) colors[newLabel]=colors[oldLabel]
+        delete colors[oldLabel]
+      }
+      result.items[key]=fixed.has(key)?{...base,colors}: {...t,colors}
     }
     if(saved.version<4){
       for(const k of ['desk','wardrobe','deskChair']){
