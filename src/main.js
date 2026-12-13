@@ -218,7 +218,8 @@ async function load(){
   groups.tank=new T.Group().add(tank)
   groups.makeup=makeupTable(sizes.makeup)
   groups.wardrobe=cornerWardrobe(sizes.wardrobe)
-  for(const key of ['makeup','wardrobe']) groups[key].traverse(o=>{
+  groups.bedShelf=furniture('bedShelf',0)
+  for(const key of ['makeup','wardrobe','bedShelf']) groups[key].traverse(o=>{
     if(!o.material) return
     const mat=o.material
     materials.push({mat,key,index:-1,label:mat.name||(mat.color.getHexString()==='282528'?'Frame':'Details'),base:mat.color.clone()})
@@ -228,7 +229,7 @@ async function load(){
     const [x,y,,,z=0]=['desk','wardrobe'].includes(key)?sizes[key]:nativeSizes[key]
     const [,,w,d]=sizes[key]
     const pivot=new T.Group()
-    obj.position.set(-x,-y,-z)
+    if(key!=='bedShelf') obj.position.set(-x,-y,-z)
     const choices=[obj]
     pivot.add(...choices)
     const contact=shadow(w,d)

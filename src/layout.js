@@ -15,7 +15,8 @@ export const rooms={
   },
   Bedroom:{
     single:'Single bed',study:'Writing desk',studyChair:'Writing chair',studyLaptop:'Study laptop',
-    studyBooks:'Study books',studyPlant:'Study plant',plant:'Rubber tree',print:'Leaf print',builtIn:'Fitted wardrobe'
+    studyBooks:'Study books',studyPlant:'Study plant',plant:'Rubber tree',print:'Leaf print',
+    bedShelf:'Floating shelves',builtIn:'Fitted wardrobe'
   },
   Kitchen:{
     dining:'Dining table',leftChair:'Left café chair',rightChair:'Right café chair',diningCup:'Breakfast cup',
@@ -55,6 +56,7 @@ export const sizes={
   pendant:[6.5,4.94,.52,.52,1.86],shade:[.917,.755,.37,.37,1.63],
   curtains:[10.42,3.95,.14,3.32,.043],poster:[5.734,4.57,.05,.556,1.06],
   botanical:[8.846,6.012,.57,.05,1.4],print:[2.34,6.012,.564,.05,1.16],
+  bedShelf:[2.34,5.94,1.20,.22,1.25],
   shelf:[6.52,5.94,1.33,.207,1.621],sill:[9.936,5.94,.766,.207,1.84],
   board:[10.02,1.80,.785,.06,1.158],mirror:[4.628,1.084,.05,.56,1.31],ledge:[4.579,1.085,.16,.703,.96],
   cabinets:[1.29,2.45,2.42,.58],upper:[1.29,2.56,2.42,.34,1.57],builtIn:[4.03,4.74,.52,2.32],
@@ -104,11 +106,11 @@ export const limits={
   bed:[120,220,180,250],single:[80,155,170,230],wardrobe:[110,225,70,120],
   sofa:[90,230,55,110],table:[40,115,40,100],rug:[60,320,60,400],runner:[45,145,90,350],
   desk:[85,190,45,85],study:[85,190,45,85],console:[100,195,25,60],
-  nightstand:[26,65,26,65],shelf:[110,190,18,35],sill:[65,125,18,35]
+  nightstand:[26,65,26,65],shelf:[110,190,18,35],bedShelf:[60,180,18,30],sill:[65,125,18,35]
 }
 export const flat=k=>k==='rug'||k==='runner'
 export const overhead=k=>k==='shade'||k==='pendant'
-export const mounted=k=>['shelf','sill','poster','botanical','print','board','ledge','mirror','curtains'].includes(k)
+export const mounted=k=>['bedShelf','shelf','sill','poster','botanical','print','board','ledge','mirror','curtains'].includes(k)
 export const decor=k=>!!attachments[k]
 export const solid=(k,t)=>k==='dining'||(!t.stored&&!fixed.has(k)&&!flat(k)&&!mounted(k)&&!overhead(k)&&!t.parent)
 export function storedBy(k,items){
@@ -118,7 +120,7 @@ export function storedBy(k,items){
   }
   return ''
 }
-export const variants=k=>['sofa','table','single','desk','study','plant'].includes(k)||k.endsWith('Chair')
+export const variants=k=>['sofa','table','single','desk','study','plant','bedShelf'].includes(k)||k.endsWith('Chair')
 export const rad=a=>a*Math.PI/180
 export function preset(style,night=false){
   const items={}
@@ -335,7 +337,7 @@ export function restoreDesign(saved){
       const previous=saved.items[key]
       const t=key==='rug'&&saved.version<5?upgradeRug(previous):
         key==='tank'&&previous?.d===.48?{...previous,d:base.d}:previous
-      if(!t&&(rooms.Walls[key]||['makeup','binA','binB','knitsA','knitsB','wardrobeBooks'].includes(key))) continue
+      if(!t&&(rooms.Walls[key]||['makeup','binA','binB','knitsA','knitsB','wardrobeBooks','bedShelf'].includes(key))) continue
       if(![t.x,t.y,t.z,t.a,t.w,t.d].every(Number.isFinite)||!validIndex(t.i)||(!variants(key)&&t.i!==0)||
          !(decor(key)?surfaceOptions(key).includes(t.parent):t.parent==='')||
          !Object.values(t.colors).every(c=>/^#[0-9a-f]{6}$/i.test(c))) throw Error(`Invalid ${key}`)
