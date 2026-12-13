@@ -188,6 +188,27 @@ export function makeupTable([x,y]){
   return p
 }
 
+export function makeupPouffe([x,y]){
+  const p=new T.Group()
+  const fabric=new T.MeshStandardMaterial({color:'#d8d1c5',roughness:.94,name:'Pouffe - Boucle'})
+  const base=new T.MeshStandardMaterial({color:'#25211f',roughness:.52,metalness:.12,name:'Pouffe - Feet'})
+  const seam=new T.MeshStandardMaterial({color:'#c6beaf',roughness:.98,name:'Pouffe - Cushion seam'})
+
+  box(p,fabric,x,y,.252,.52,.52,.44,.12)
+  ball(p,fabric,x,y,.466,.255,.255,.055)
+  ball(p,seam,x,y-.502,.408,.018,.018,.012)
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI*2/12
+    ball(p,fabric,x+.255*Math.cos(a),y+.255*Math.sin(a),.392,.012,.012,.016)
+  }
+  for(const s of [-1,1]){
+    disc(p,base,x+s*.185,y-.19,.018,.025,.032)
+    disc(p,base,x+s*.185,y+.19,.018,.025,.032)
+  }
+  box(p,base,x+.285,y-.08,.262,.055,.09,.02,.025)
+  return p
+}
+
 export function shoal(parent){
   const fish=Array.from({length:8},(_,i)=>{
     const p=group(parent,0,0,0)

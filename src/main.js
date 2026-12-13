@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {styles, palette, names, furniture, fixedTable, doll, makeupTable, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket} from './art.js'
+import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket} from './art.js'
 import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, overhead, decor, solid,
   preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
@@ -220,6 +220,7 @@ async function load(){
   tank.position.set(tx-center.x*tank.scale.x,ty-center.y*tank.scale.y,.012-bounds.min.z*tank.scale.z)
   groups.tank=new T.Group().add(tank)
   groups.makeup=makeupTable(sizes.makeup)
+  groups.pouffe=makeupPouffe(sizes.pouffe)
   groups.wardrobe=cornerWardrobe(sizes.wardrobe)
   groups.bed=furniture('bed',0)
   groups.single=furniture('single',0)
@@ -237,7 +238,7 @@ async function load(){
     materials.push({mat:o.material,key,index,label:o.material.name||tints[index]||'Metal',base})
   })
   groups.bedShelf=furniture('bedShelf',0)
-  for(const key of ['makeup','wardrobe','bedShelf']) groups[key].traverse(o=>{
+  for(const key of ['makeup','pouffe','wardrobe','bedShelf']) groups[key].traverse(o=>{
     if(!o.material) return
     const mat=o.material
     materials.push({mat,key,index:-1,label:mat.name||(mat.color.getHexString()==='282528'?'Frame':'Details'),base:mat.color.clone()})
@@ -478,7 +479,7 @@ function finishOptions(){
   for(const entry of materials) if(active.has(entry.mat)) unique.set(entry.label,entry)
   finishes=[...unique.values()]
   const preferred={bed:'Bed blanket',single:'Bed blanket',sofa:'Couch blanket',wardrobe:'Wardrobe - Warm White',
-    tv:'Black glass',cabinets:'Lichen plaster',deskChair:'Olive cord',studyChair:'Olive cord'}
+    tv:'Black glass',cabinets:'Lichen plaster',deskChair:'Olive cord',studyChair:'Olive cord',pouffe:'Pouffe - Boucle'}
   const primary=finishes.findIndex(o=>o.label===(rooms.Walls[selected]?'Wall paint':preferred[selected]))
   if(primary>0) finishes.unshift(...finishes.splice(primary,1))
   const fabric={'Fired brick waffle':'Throw','Olive cord':'Upholstery','Flax':'Linen','Lichen plaster':'Cover'}

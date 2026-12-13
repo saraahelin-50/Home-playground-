@@ -63,10 +63,11 @@ for(const [room,list] of ideas.entries()){
   }
 }
 for(const key of Object.keys(labels)){
-  if(['makeup','bedShelf'].includes(key)) continue
+  if(['makeup','pouffe','bedShelf'].includes(key)) continue
   assert(meta.parts.some(([id])=>id===key),key)
   assert.equal(placementError(key,items,meta.blocks.map(rect),meta.walls.map(rect)),'',key)
 }
+assert.equal(placementError('pouffe',items,meta.blocks.map(rect),meta.walls.map(rect)),'','pouffe')
 const moved=preview(items,'console',{...items.console,x:3,y:4,a:90})
 assert(Math.abs(moved.opal.y-3.673)<.001)
 assert(Math.abs(moved.tv.x-2.916)<.001)
@@ -590,6 +591,10 @@ try {
   await select('makeup')
   await click('◎ Locate')
   await shot('makeup-close')
+  await click('Cancel')
+  await select('pouffe')
+  await click('◎ Locate')
+  await shot('pouffe-close')
   await click('Cancel')
   await menu('objects')
   await page.click('#stage')

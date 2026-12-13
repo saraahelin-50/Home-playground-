@@ -5,6 +5,7 @@ export const rooms={
     bedLamp:'Bedside lamp',wardrobePlant:'Wardrobe plant',sofa:'Sofa',table:'Coffee table',rug:'Deep-pile rug',
     binA:'Canvas bin · center',binB:'Canvas bin · left',knitsA:'Folded knits · center',
     knitsB:'Folded knits · left',wardrobeBooks:'Wardrobe books',makeup:'Makeup table',
+    pouffe:'Makeup pouffe',
     tableBooks:'Coffee table books',tablePlant:'Tiny fern',tableCup:'Coffee cup',console:'Media console',
     tv:'Television',consoleBooks:'Console books',opal:'Opal lamp',fern:'Floor fern',pendant:'Rattan pendant',
     desk:'Window desk',deskChair:'Window chair',deskBooks:'Desk books',deskLaptop:'Laptop',deskPlant:'Desk plant',
@@ -38,6 +39,7 @@ export const labels=Object.assign({},...Object.values(rooms))
 export const fixed=new Set(['dining','builtIn','cabinets','upper','oven','sink','cooktop','vanity','bathMirror','toilet','shower',...Object.keys(rooms.Walls)])
 export const sizes={
   makeup:[12.8,1,1,.42],
+  pouffe:[12.8,1.55,.52,.52],
   studioNorth:[8.146,6.115,5,.12],eastWall:[10.645,3.91,.12,4.41],studioSouth:[7.684,1.704,5.92,.12],
   privacy:[5.646,3.94,.1,4.35],smallNorth:[2.148,6.115,4.296,.12],smallWest:[0,4.506,.12,3.218],
   smallSouth:[2.178,2.897,4.236,.1],bathNorth:[4.971,6.115,1.35,.12],bathWest:[4.296,4.506,.1,3.218],
@@ -67,6 +69,9 @@ export const sizes={
 // Surface height, in the same coordinate system as the export.
 export const surfaces={desk:.775,study:.775,dining:.766,table:.369,console:.475,nightstand:.67,
   shelf:1.661,sill:1.88,ledge:.996,cabinets:.9,wardrobe:1.691}
+export function canOverlapFurniture(a,b){
+  return (a==='pouffe'&&b==='makeup')||(b==='pouffe'&&a==='makeup')
+}
 const attachments={
   deskLamp:['desk',9.625,1.856,.05,.05],deskCup:['desk',10.32,2.158,.1,.1],
   tableCup:['table',6.614,4.81,.1,.1],tableBooks:['table',6.39,4.94,.19,.125],
@@ -106,7 +111,8 @@ export const limits={
   bed:[120,220,180,250],single:[80,155,170,230],wardrobe:[110,225,70,120],
   sofa:[90,230,55,110],table:[40,115,40,100],rug:[60,320,60,400],runner:[45,145,90,350],
   desk:[85,190,45,85],study:[85,190,45,85],console:[100,195,25,60],
-  nightstand:[26,65,26,65],shelf:[110,190,18,35],bedShelf:[60,180,18,30],sill:[65,125,18,35]
+  nightstand:[26,65,26,65],shelf:[110,190,18,35],bedShelf:[60,180,18,30],sill:[65,125,18,35],
+  pouffe:[40,70,40,70]
 }
 export const flat=k=>k==='rug'||k==='runner'
 export const overhead=k=>k==='shade'||k==='pendant'
@@ -241,7 +247,8 @@ export function placementError(key,items,blocks,walls){
     if(!corners(t).every(p=>Math.abs(p.x-staging.x)<=staging.w/2+.001&&Math.abs(p.y-staging.y)<=staging.d/2+.001))
       return 'Fit the whole piece on the staging mat'
     for(const [k,other] of Object.entries(items)){
-      if(k!==key&&!other.stored&&!other.parent&&staged(other)&&overlaps(t,other)) return `Overlaps ${labels[k]}`
+      if(k!==key&&!other.stored&&!other.parent&&staged(other)&&overlaps(t,other)&&!canOverlapFurniture(key,k))
+        return `Overlaps ${labels[k]}`
     }
     return ''
   }
@@ -256,7 +263,7 @@ export function placementError(key,items,blocks,walls){
   if(shape.some(p=>blocks.some(b=>overlaps(p,b)))) return 'Blocked by a fixed fixture'
   if(shape.some(p=>clearances.some(b=>overlaps(p,b)))) return 'Leave the doorway and hall clear'
   for(const [k,other] of Object.entries(items)){
-    if(k===key||!solid(k,other)) continue
+    if(k===key||!solid(k,other)||canOverlapFurniture(key,k)) continue
     // Seats can slide slightly beneath the dining top.
     const tuck=[k,key].includes('dining')&&[k,key].some(id=>id.endsWith('Chair'))
     if(shape.some(p=>footprint(k,other).some(b=>overlaps(p,b,tuck?.04:.002)))) return `Overlaps ${labels[k]}`
@@ -338,7 +345,7 @@ export function restoreDesign(saved){
       const previous=saved.items[key]
       const t=key==='rug'&&saved.version<5?upgradeRug(previous):
         key==='tank'&&previous?.d===.48?{...previous,d:base.d}:previous
-      if(!t&&(rooms.Walls[key]||['makeup','binA','binB','knitsA','knitsB','wardrobeBooks','bedShelf'].includes(key))) continue
+      if(!t&&(rooms.Walls[key]||['makeup','pouffe','binA','binB','knitsA','knitsB','wardrobeBooks','bedShelf'].includes(key))) continue
       if(![t.x,t.y,t.z,t.a,t.w,t.d].every(Number.isFinite)||!validItemIndex(key,t.i)||(!variants(key)&&t.i!==0)||
          !(decor(key)?surfaceOptions(key).includes(t.parent):t.parent==='')||
          !Object.values(t.colors).every(c=>/^#[0-9a-f]{6}$/i.test(c))) throw Error(`Invalid ${key}`)
