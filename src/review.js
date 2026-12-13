@@ -2,11 +2,19 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir,readFile} from 'node:fs/promises'
 import {labels,placementError,preset,preview,rect,restoreDesign,obstacles,overlaps,corners,local,footprint} from './layout.js'
-import {ideas,arrange} from './ideas.js'
+import {ideas,arrange,startingDesign} from './ideas.js'
 
 await mkdir('output',{recursive:true})
 const meta=JSON.parse(await readFile('assets/home.json','utf8'))
 const {items}=preset(0)
+const defaultDesign=startingDesign(0,meta.blocks.map(rect),meta.walls.map(rect))
+for(const key of Object.keys(ideas[0][0].poses).filter(key=>key!=='rug')){
+  const [x,y,a=0]=ideas[0][0].poses[key]
+  assert.deepEqual([defaultDesign.items[key].x,defaultDesign.items[key].y,defaultDesign.items[key].a],[x,y,a])
+  assert.equal(placementError(key,defaultDesign.items,meta.blocks.map(rect),meta.walls.map(rect)),'')
+}
+assert.deepEqual(defaultDesign.items.single,items.single)
+assert.deepEqual(defaultDesign.items.study,items.study)
 const woven=preset(3)
 woven.version=4
 Object.assign(woven.items.rug,{x:6.52,y:4.65,w:1.56,d:1.98,i:3,colors:{Clay:'#c47451'}})
