@@ -60,7 +60,8 @@ export const names = {
     'Canopy single','Channel headboard','Storage single','Scalloped single'],
   desk:['Window desk','Studio desk','Trestle desk','Salon desk'],
   study:['Writing desk','Studio desk','Trestle desk','Salon desk'],
-  plant:['Rubber tree','Potted palm','Olive sprig','Fanfare']
+  plant:['Rubber tree','Potted palm','Olive sprig','Fanfare'],
+  bedShelf:['Natural oak shelves','Walnut shelves','Pale shelves','Painted shelves']
 }
 const sphere = new T.SphereGeometry(1,32,22)
 function add(parent,geo,color,x,y,z) {
@@ -381,6 +382,15 @@ export function furniture(key,i) {
     }else{
       disc(p,wood,0,0,.235,.047,.44,.115)
       if(!zen) box(p,seat,.164*side,side?0:.17,.635,side?.06:.39,side?.38:.06,.375)
+    }
+  } else if(key==='bedShelf') {
+    const shelf=[wood,wood,'#d8b27c','#c9bca1'][i%4]
+    const bracket=['#64636a','#58483c','#8d7a64','#7b6d66'][i%4]
+    for(const z of [0,.28,.56]){
+      box(p,shelf,0,0,z,1.2,.22,.035)
+      for(const s of [-1,1]){
+        box(p,bracket,s*.43,-.015,z-.09,.025,.13,.18)
+      }
     }
   } else {
     const table=key==='table'

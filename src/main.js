@@ -237,7 +237,8 @@ async function load(){
     const index=palette[0].findIndex(c=>base.equals(new T.Color(c)))
     materials.push({mat:o.material,key,index,label:o.material.name||tints[index]||'Metal',base})
   })
-  for(const key of ['makeup','pouffe','wardrobe']) groups[key].traverse(o=>{
+  groups.bedShelf=furniture('bedShelf',0)
+  for(const key of ['makeup','pouffe','wardrobe','bedShelf']) groups[key].traverse(o=>{
     if(!o.material) return
     const mat=o.material
     materials.push({mat,key,index:-1,label:mat.name||(mat.color.getHexString()==='282528'?'Frame':'Details'),base:mat.color.clone()})
@@ -247,7 +248,7 @@ async function load(){
     const [x,y,,,z=0]=['desk','wardrobe'].includes(key)?sizes[key]:nativeSizes[key]
     const [,,w,d]=sizes[key]
     const pivot=new T.Group()
-    obj.position.set(-x,-y,-z)
+    if(key!=='bedShelf') obj.position.set(-x,-y,-z)
     const choices=[obj]
     pivot.add(...choices)
     const contact=shadow(w,d)
