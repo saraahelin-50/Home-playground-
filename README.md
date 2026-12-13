@@ -21,9 +21,9 @@ For an AI coding assistant, see [AGENTS.md](AGENTS.md). You can start by pasting
 
 ## Try it
 
-- **Dollhouse:** drag the floor to orbit or scroll to zoom. Drag a piece, then click empty space to apply. Escape cancels. The editor has rotation, finish and size controls where supported.
+- **Dollhouse:** drag the floor to orbit or scroll to zoom. Drag a piece, then click empty space to apply. Escape cancels. The editor has rotation, finish and size controls where supported. Select either bed to choose from eight designs and recolor its stand, linens, blanket, throw and pillow separately; sofa pillows and its throw can also be recolored.
 - **Plan:** drag the floor to pan. The green staging mat is temporary parking for furniture, including the makeup table. Use **Furniture** to find hidden objects, show the mat again or select a piece and use **Locate**.
-- **Layouts:** preview 12 living-room or 10 bedroom proposals. Apply recalls missing items; Undo reverses the layout. A real fit conflict needs resolving first. Measurements are for planning, not construction.
+- **Layouts:** the main room starts with the Garden lounge layout. Preview 12 living-room or 10 bedroom proposals. Apply recalls missing items; Undo reverses the layout. A real fit conflict needs resolving first. Measurements are for planning, not construction.
 - **Furniture style** and **Apartment style** are independent. Scroll the preview strips. Apply or Cancel, then try **Colors** and **Lighting**. The living-room rug is solid deep pile in every style.
 - **Walk:** use WASD, arrows or onscreen buttons. Drag to look around. Choose a seat or bed and press E to rest or get up. V faces a window. The skyline is an artistic interpretation.
 - **Designs → Save** replaces one slot in this browser profile at this exact address. Restore loads that slot. Saving does not create a GitHub file or sync to another device. **View → Render current view** makes a local PNG, not an editable design.

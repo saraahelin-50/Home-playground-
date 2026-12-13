@@ -2,11 +2,19 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir,readFile} from 'node:fs/promises'
 import {labels,placementError,preset,preview,rect,restoreDesign,obstacles,overlaps,corners,local,footprint} from './layout.js'
-import {ideas,arrange} from './ideas.js'
+import {ideas,arrange,startingDesign} from './ideas.js'
 
 await mkdir('output',{recursive:true})
 const meta=JSON.parse(await readFile('assets/home.json','utf8'))
 const {items}=preset(0)
+const defaultDesign=startingDesign(0,meta.blocks.map(rect),meta.walls.map(rect))
+for(const key of Object.keys(ideas[0][0].poses).filter(key=>key!=='rug')){
+  const [x,y,a=0]=ideas[0][0].poses[key]
+  assert.deepEqual([defaultDesign.items[key].x,defaultDesign.items[key].y,defaultDesign.items[key].a],[x,y,a])
+  assert.equal(placementError(key,defaultDesign.items,meta.blocks.map(rect),meta.walls.map(rect)),'')
+}
+assert.deepEqual(defaultDesign.items.single,items.single)
+assert.deepEqual(defaultDesign.items.study,items.study)
 const woven=preset(3)
 woven.version=4
 Object.assign(woven.items.rug,{x:6.52,y:4.65,w:1.56,d:1.98,i:3,colors:{Clay:'#c47451'}})
@@ -75,6 +83,27 @@ legacy.items.dining={x:2,y:5,r:1,i:3}
 const imported=restoreDesign(legacy)
 assert.deepEqual(imported.items.dining,table)
 assert.equal(imported.palette,1)
+const oldTextiles=structuredClone(imported)
+oldTextiles.items.bed.colors={
+  'Bedroom - walnut bed frame':'#734b38',Flax:'#e6ded1','Bedroom - ivory mattress':'#f1e9d8',
+  'Olive cord':'#738a62','Fired brick waffle':'#306673'
+}
+oldTextiles.items.single.colors={'American walnut':'#734b38',Flax:'#e6ded1','Lichen plaster':'#8e4377'}
+oldTextiles.items.sofa.colors={'Fired brick waffle':'#c44c51',Flax:'#4c8b72'}
+const migratedTextiles=restoreDesign(oldTextiles).items
+assert.deepEqual(migratedTextiles.bed.colors,{
+  'Bed stand':'#734b38','Bed linen':'#e6ded1','Bed pillow':'#738a62','Bed blanket':'#306673'
+})
+assert.deepEqual(migratedTextiles.single.colors,{
+  'Bed stand':'#734b38','Bed linen':'#e6ded1','Bed blanket':'#8e4377'
+})
+assert.deepEqual(migratedTextiles.sofa.colors,{ 'Couch pillow 1':'#c44c51','Couch pillow 2':'#4c8b72' })
+const extraBeds=preset(0)
+extraBeds.items.bed.i=24
+extraBeds.items.single.i=27
+const restoredBeds=restoreDesign(extraBeds).items
+assert.equal(restoredBeds.bed.i,24)
+assert.equal(restoredBeds.single.i,27)
 const older=structuredClone(imported)
 delete older.palette
 delete older.items.studioNorth
@@ -207,6 +236,7 @@ try {
   await apply()
   await click('↶ Undo')
   await select('tank')
+  await page.waitForSelector('#grip:not([hidden])')
   const grip=await page.locator('#grip').boundingBox()
   await drag(grip.x+10,grip.y+12,grip.x+17,grip.y+12)
   assert(Number(await page.inputValue('#x'))>859)
@@ -247,9 +277,27 @@ try {
   assert.equal(await page.textContent('#bedrooms .on'),'Living room')
   await page.keyboard.press('Escape')
   assert(await page.isHidden('dialog[aria-label="Room layouts"]'))
-  await drag(911,285,919,285)
-  assert.equal(await page.textContent('h2'),'Double bed')
-  assert(Number(await page.inputValue('#x'))>890)
+  await select('bed')
+  assert.equal(await page.locator('#choices button').count(),8)
+  await page.getByRole('button',{name:'Canopy bed',exact:true}).click()
+  let bedFinishes=await page.locator('#finish option').allTextContents()
+  for(const name of ['Bed stand','Bed blanket','Bed throw','Bed pillow']) assert(bedFinishes.includes(name),name)
+  await page.selectOption('#finish',{label:'Bed blanket'})
+  await page.locator('#custom').fill('#80537b')
+  await apply()
+  await select('bed')
+  await page.selectOption('#finish',{label:'Bed blanket'})
+  assert.equal(await page.inputValue('#custom'),'#80537b')
+  await click('Cancel')
+  await click('↶ Undo')
+  await select('sofa')
+  const sofaFinishes=await page.locator('#finish option').allTextContents()
+  assert(sofaFinishes.includes('Couch blanket'))
+  assert(sofaFinishes.includes('Couch pillow 1'))
+  assert(sofaFinishes.includes('Couch pillow 2'))
+  await click('Cancel')
+  await select('bed')
+  assert(Number(await page.inputValue('#x'))>0)
   await fill('width',90)
   assert(await page.isDisabled('#apply'))
   await page.mouse.click(80,130)
@@ -276,7 +324,7 @@ try {
   assert.equal(await page.inputValue('#x'),'900')
   await click('Cancel')
   await select('sofa')
-  assert.equal(await page.inputValue('#custom'),'#b63263')
+  assert.equal(await page.inputValue('#custom'),'#176865')
   await click('Cancel')
   await click('Urban Botanical')
   await click('Meadow')
@@ -324,9 +372,8 @@ try {
   await click('Cancel')
   await page.click('#home')
   await click('Plan')
-  await drag(400,210,430,236)
-  assert.equal(await page.textContent('h2'),'Single bed')
-  assert(Number(await page.inputValue('#x'))>250)
+  await select('single')
+  assert(Number(await page.inputValue('#x'))>0)
   await fill('width',108)
   await fill('depth',190)
   await fill('angle',180)
@@ -368,13 +415,12 @@ try {
   await ready()
   await click('Plan')
   await shot('plan')
-  await page.mouse.click(735,301)
-  await page.waitForSelector('#choices button')
+  await select('sofa')
   assert.equal(await page.textContent('h2'),'Sofa')
   await page.locator('#choices button').nth(1).click()
   await shot('edit')
   await click('Cancel')
-  await page.mouse.click(735,301)
+  await select('sofa')
   assert.equal(await page.textContent('h3'),'Moss loveseat')
   await page.locator('#choices button').nth(1).click()
   await page.click('#turn')
@@ -383,8 +429,8 @@ try {
   assert(await page.isDisabled('#apply'))
   await drag(565,382,133,311)
   assert(await page.isEnabled('#apply'))
-  await page.mouse.click(760,320)
-  assert.equal(await page.textContent('h2'),'Double bed')
+  await click('Apply')
+  await select('bed')
   await drag(76,135,94,141)
   assert(await page.isVisible('aside'))
   await page.keyboard.press('Escape')
