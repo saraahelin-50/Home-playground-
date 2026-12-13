@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {styles, palette, names, furniture, fixedTable, doll, makeupTable, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket} from './art.js'
 import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, overhead, decor, solid,
-  preset, preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
+  preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
-import {ideas,bounds,arrange} from './ideas.js'
+import {ideas,bounds,arrange,startingDesign} from './ideas.js'
 import {harbor} from './harbor.js'
 
 const $=s=>document.querySelector(s)
@@ -973,7 +973,7 @@ function bindEditor(){
     repaint()
   }
   $('#resetPiece').onclick=()=>{
-    const original=preset(design.style).items[selected]
+    const original=startingDesign(design.style,blocks,walls).items[selected]
     draft=decor(selected)?transfer(selected,original,original.parent,design.items):original
     $('#surface').value=draft.parent
     finishOptions()
@@ -1306,7 +1306,7 @@ function bind(){
 }
 try {
   await load()
-  design=preset(0)
+  design=startingDesign(0,blocks,walls)
   bind()
   view(mode)
   reset(true)

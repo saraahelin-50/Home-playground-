@@ -1,4 +1,4 @@
-import {sizes,labels,rect,overlaps,footprint,preview,placementError,solid,rad,obstacles,transfer,fitLivingRug} from './layout.js'
+import {sizes,labels,rect,overlaps,footprint,preview,placementError,solid,rad,obstacles,transfer,fitLivingRug,preset} from './layout.js'
 
 // Metres, with the back of each bed and TV pointing north at zero degrees.
 const home=key=>sizes[key].slice(0,2)
@@ -98,4 +98,11 @@ export function arrange(room,idea,items,blocks,walls){
     if(solid(key,t)&&footprint(key,t).some(p=>overlaps(p,access))) return {items,error:`${labels[key]} blocks access`}
   }
   return {items,recall,error:blockedRoute(room,items,blocks,area)}
+}
+
+export function startingDesign(style,blocks,walls,night=false){
+  const design=preset(style,night)
+  const layout=arrange(0,ideas[0][0],design.items,blocks,walls)
+  if(layout.error) throw new Error(`Default main-room layout: ${layout.error}`)
+  return {...design,items:layout.items}
 }
