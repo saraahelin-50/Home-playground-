@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {styles, palette, names, furniture, fixedTable, doll, makeupTable, shoal, treatment, cornerWardrobe, plushRug} from './art.js'
+import {styles, palette, names, furniture, fixedTable, doll, makeupTable, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket} from './art.js'
 import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, overhead, decor, solid,
   preset, preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
@@ -80,6 +80,7 @@ const groups={}, materials=[], pieces={}
 let displayed, solids=[], finishes=[], dirty=true
 const past=[],future=[]
 const tints=['American walnut','Lichen plaster','Olive cord','Fired brick waffle','Clay','Flax']
+const bedChoices=[0,1,2,3,24,25,26,27]
 const wallKeys=Object.keys(rooms.Walls)
 let blocks, walls, design, draft, selected, mode='Dollhouse', portrait=false
 let seated=null,eyeView=false
@@ -155,7 +156,7 @@ async function load(){
     const geo=new T.BufferGeometry()
     const src=new Int16Array(data,offset,n*6)
     offset+=n*12
-    if(key==='dining'||key==='wardrobe'||key==='rug'||label==='Copper tetra') continue
+    if(key==='dining'||key==='wardrobe'||key==='rug'||key==='bed'||key==='single'||label==='Copper tetra') continue
     const pos=new Float32Array(n*3), normal=new Float32Array(n*3)
     for(let j=0;j<n*3;j++){
       const k=Math.floor(j/3)*6+j%3
@@ -199,7 +200,9 @@ async function load(){
     mesh.castShadow=!glass && !overhead(key) && !['ceiling','finish','shell'].includes(key)
     mesh.receiveShadow=true
     parent.add(mesh)
-    materials.push({mat,key,index:tints.indexOf(label),label:paint?'Wall paint':label,base:mat.color.clone()})
+    const fabric=key==='sofa'&&label==='Fired brick waffle'?'Couch pillow 1':
+      key==='sofa'&&label==='Flax'?'Couch pillow 2':label
+    materials.push({mat,key,index:tints.indexOf(label),label:paint?'Wall paint':fabric,base:mat.color.clone()})
   }
   groups.dining=fixedTable(sizes.dining,surfaces.dining,woodGrain)
   groups.rug=plushRug(sizes.rug)
@@ -218,6 +221,21 @@ async function load(){
   groups.tank=new T.Group().add(tank)
   groups.makeup=makeupTable(sizes.makeup)
   groups.wardrobe=cornerWardrobe(sizes.wardrobe)
+  groups.bed=furniture('bed',0)
+  groups.single=furniture('single',0)
+  const sofaCover=sofaBlanket(sizes.sofa[0],sizes.sofa[1])
+  groups.sofa.add(sofaCover)
+  sofaCover.traverse(o=>{
+    if(!o.material) return
+    const mat=o.material,base=mat.color.clone()
+    materials.push({mat,key:'sofa',index:1,label:'Couch blanket',base})
+  })
+  for(const key of ['bed','single']) groups[key].traverse(o=>{
+    if(!o.material) return
+    const base=o.material.color.clone()
+    const index=palette[0].findIndex(c=>base.equals(new T.Color(c)))
+    materials.push({mat:o.material,key,index,label:o.material.name||tints[index]||'Metal',base})
+  })
   for(const key of ['makeup','wardrobe']) groups[key].traverse(o=>{
     if(!o.material) return
     const mat=o.material
@@ -295,7 +313,7 @@ function variant(key,i){
       if(!o.material) return
       const base=o.material.color.clone()
       const index=palette[i%4].findIndex(c=>base.equals(new T.Color(c)))
-      const label=tints[index]||'Metal'
+      const label=o.material.name||tints[index]||'Metal'
       materials.push({mat:o.material,key,index,label,base})
     })
     choices[i]=model
@@ -303,6 +321,10 @@ function variant(key,i){
     pivot.add(model)
   }
   return choices[i]
+}
+function choiceName(key,i){
+  const bedIndex=['bed','single'].includes(key)?bedChoices.indexOf(i):-1
+  return bedIndex>=0?names[key][bedIndex]:names[key]?.[i]||styles[i]||''
 }
 const finishesMaps=styles.map((_,i)=>i?treatment(i):null)
 function lighting(minutes){
@@ -382,7 +404,7 @@ function repaint(){
     outline(draft,!!error)
     $('#apply').disabled=!!error
     $('#fitPiece').hidden=!error||!!invalid||!solid(selected,draft)
-    $('h3').textContent=names[selected]?.[draft.i]||(variants(selected)?styles[draft.i]:'')
+    $('h3').textContent=variants(selected)?choiceName(selected,draft.i):''
     $('small').textContent=error||(selected==='dining'?'Fixed oak table · Chairs and decor move independently':rooms.Walls[selected]?'Wall finish · Click away to apply':design.items[selected].stored?'Choose a position, then Apply to bring back':fixed.has(selected)?'Fixed installation · finishes only':
       selected==='tank'?'95 × 40 × 98 cm · including stand':staged(draft)?'On staging mat · Click away to apply':`≈ ${cm(draft.w)} × ${cm(draft.d)} cm · ${mounted(selected)?'Wall mounted':'Click away to apply'}`)
     $('small').classList.toggle('invalid',!!error)
@@ -433,14 +455,17 @@ function thumbnail(key,i){
 function buttons(id,key,click){
   const holder=$(id)
   holder.replaceChildren()
-  styles.forEach((style,i)=>{
+  const options=id==='#choices'&&['bed','single'].includes(key)
+    ?bedChoices.map((i,n)=>({i,label:names[key][n]}))
+    :styles.map((style,i)=>({i,label:names[key]?.[i]||style}))
+  options.forEach(({i,label})=>{
     const button=document.createElement('button')
     const image=new Image()
     image.src=thumbnail(key,i)
     image.alt=''
-    button.title=names[key]?.[i]||style
+    button.title=label
     if(id==='#choices') button.setAttribute('aria-label',button.title)
-    button.append(image,id==='#styles'?style:'')
+    button.append(image,id==='#styles'?styles[i]:'')
     button.onclick=()=>click(i)
     holder.append(button)
   })
@@ -451,7 +476,7 @@ function finishOptions(){
   const unique=new Map()
   for(const entry of materials) if(active.has(entry.mat)) unique.set(entry.label,entry)
   finishes=[...unique.values()]
-  const preferred={bed:'Fired brick waffle',single:'Lichen plaster',sofa:'Olive cord',wardrobe:'Wardrobe - Warm White',
+  const preferred={bed:'Bed blanket',single:'Bed blanket',sofa:'Couch blanket',wardrobe:'Wardrobe - Warm White',
     tv:'Black glass',cabinets:'Lichen plaster',deskChair:'Olive cord',studyChair:'Olive cord'}
   const primary=finishes.findIndex(o=>o.label===(rooms.Walls[selected]?'Wall paint':preferred[selected]))
   if(primary>0) finishes.unshift(...finishes.splice(primary,1))
