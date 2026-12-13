@@ -1,0 +1,15 @@
+node_modules/
+output/
+*.log
+.DS_Store
+.env
+.env.*
+*.blend*
+*.zip
+*.jpg
+*.jpeg
+*.heic
+*.png
+*.mp4
+*.webm
+*.html.bak

@@ -1,0 +1,13 @@
+{
+  "name": "home-playground",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node src/serve.js",
+    "review": "node src/review.js"
+  },
+  "dependencies": {"three": "0.180.0"},
+  "devDependencies": {"playwright": "1.61.1"}
+}

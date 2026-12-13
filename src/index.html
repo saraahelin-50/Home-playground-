@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Playground</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./three.js"}}</script>
+<canvas id="view" aria-label="Interactive apartment"></canvas>
+<button id="grip" hidden aria-label="Drag selected object">✥ Move</button>
+<canvas id="map" width="360" height="220" aria-label="Walking position" hidden></canvas>
+<header inert>
+  <div class="pill brand"><svg width="40" height="42" viewBox="0 0 40 42"><path fill="#58745a" d="M2 20 20 4 38 20 35 23 33 21V38H7V21L5 23ZM15 38V29a5 5 0 0 1 10 0v9Z" fill-rule="evenodd"/><path fill="none" stroke="#ed764f" stroke-width="3" stroke-linecap="round" d="M30 8l3-5m2 10 4-2"/></svg>Home<br>Playground</div>
+  <nav class="pill"><button class="on">Dollhouse</button><button>Walk</button><button>Plan</button></nav>
+  <div class="pill categories">
+    <button data-menu="views">View</button>
+    <button id="layouts">Layouts</button>
+    <button data-menu="objects">Furniture</button>
+    <button data-menu="styles">Furniture style</button>
+    <button data-menu="finishes">Apartment style</button>
+    <button data-menu="palettes">Colors</button>
+    <button data-menu="lighting">Lighting</button>
+    <button data-menu="saves">Designs</button>
+  </div>
+  <div class="pill tools"><button id="undo" aria-label="↶ Undo" disabled>↶</button><button id="redo" aria-label="↷ Redo" disabled>↷</button></div>
+</header>
+<section id="menus" class="pill" hidden>
+  <div id="views" hidden><button id="render">Render current view</button></div>
+  <div id="objects" hidden><select id="inventory" aria-label="All objects"><option value="">All objects</option></select><button id="stage">Show staging</button></div>
+  <div id="lighting" hidden><label>Time <output id="clock"></output><input id="light" type="range" min="0" max="1439" step="1" aria-label="Time of day"></label></div>
+  <div id="saves" hidden><button id="save">♡ Save</button><button id="restore">Restore</button></div>
+  <div id="palettes" role="group" aria-label="Home colors" hidden></div>
+  <div id="styles" class="catalog" aria-label="Furniture style" hidden></div>
+  <div id="finishes" class="catalog" aria-label="Apartment style" hidden></div>
+  <div id="compare" hidden><span>Preview</span><button id="discard">Cancel</button><button class="on" id="accept">Apply</button></div>
+</section>
+<dialog id="photo" aria-label="Render current view"><strong>Render current view</strong><p role="status"></p><img alt="Rendered apartment" hidden><a download="home.png" hidden>Download PNG</a><button>Close</button></dialog>
+<section id="camera" class="pill"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Reset view">⌂</button></section>
+<aside hidden aria-label="Edit object">
+  <div class="scroll">
+    <div class="row"><span id="room"></span><button id="focus">◎ Locate</button></div>
+    <h2></h2>
+    <div id="choices"></div><h3></h3>
+    <div class="row"><label for="finish">Finish</label><select id="finish"></select></div>
+    <div class="row" id="paint">
+      <div id="swatches"></div>
+      <input type="color" id="custom" aria-label="Custom color" title="Custom color">
+      <button id="unpaint" aria-label="Reset finish" title="Reset finish">↺</button>
+    </div>
+    <div id="move">
+      <label id="surfaceRow">Place on <select id="surface"></select></label>
+      <div class="row"><b>Position · cm</b><span>Arrow keys · 1 cm</span></div>
+      <div class="fields">
+        <label>X<input type="number" step="any" id="x" aria-label="X position in cm"></label>
+        <label>Y<input type="number" step="any" id="y" aria-label="Y position in cm"></label>
+      </div>
+      <div class="row">
+        <button id="back" aria-label="Rotate left 15 degrees">−15°</button>
+        <label><input type="number" step="1" id="angle" aria-label="Angle in degrees">°</label>
+        <button id="turn" aria-label="Rotate 90 degrees">↻ 90°</button>
+      </div>
+      <div id="size">
+        <div class="row"><b>Size · cm</b><button id="resetSize">Reset size</button></div>
+        <div class="fields">
+          <label>W<input type="number" id="width" step="any" aria-label="Width in cm"></label>
+          <label>D<input type="number" id="depth" step="any" aria-label="Depth in cm"></label>
+        </div>
+      </div>
+      <div class="row"><button id="resetPiece">Reset piece</button><button id="store">Set aside</button></div>
+    </div>
+  </div>
+  <small role="status"></small>
+  <button id="fitPiece" hidden>Find nearby fit</button>
+  <div class="row actions"><button id="cancel">Cancel</button><button id="apply" class="on">Apply</button></div>
+</aside>
+<div id="notice" class="pill" role="status">Unpacking the apartment…</div>
+<dialog aria-label="Room layouts">
+  <h2>Room layouts</h2>
+  <div class="row" id="bedrooms"><button>Living room</button><button>Bedroom</button></div>
+  <div id="ideas"></div>
+  <p id="fit" role="status"></p>
+  <div class="row actions"><button id="closeIdeas">Cancel</button><button id="useIdea" class="on">Apply layout</button></div>
+</dialog>
+<footer>
+  <div id="walk" class="pill" hidden>
+    <div class="walkRow">
+      <select id="seat" aria-label="Choose seat"></select>
+      <button id="sit" title="Sit or stand (E)" aria-keyshortcuts="E">Sit · E</button>
+      <button id="window" title="Look toward the window (V)" aria-keyshortcuts="V">Window</button>
+    </div>
+    <div class="walkRow">
+      <button id="face">See face</button><span id="walkTip">W A S D · Drag to look</span>
+      <div id="steps"><button data-key="a">←</button><button data-key="w">↑</button><button data-key="s">↓</button><button data-key="d">→</button></div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="main.js"></script>
+</html>

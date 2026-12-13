@@ -1,0 +1,101 @@
+import {sizes,labels,rect,overlaps,footprint,preview,placementError,solid,rad,obstacles,transfer,fitLivingRug} from './layout.js'
+
+// Metres, with the back of each bed and TV pointing north at zero degrees.
+const home=key=>sizes[key].slice(0,2)
+function studio(name,bed,tank,nightstand,sofa,table,console,desk,palm,sprout,fern,wardrobe=home('wardrobe')){
+  const [x,y,a=0]=desk
+  const deskChair=[x-.67*Math.sin(rad(a)),y+.67*Math.cos(rad(a)),a]
+  const rug=[(sofa[0]+console[0])/2,(sofa[1]+console[1])/2,sofa[2]||0]
+  return {name,poses:{bed,tank,nightstand,sofa,table,console,desk,deskChair,palm,sprout,fern,wardrobe,rug,pendant:table}}
+}
+function bedroom(name,single,study,plant){
+  const [x,y,a=0]=study
+  return {name,poses:{single,study,studyChair:[x-.531*Math.sin(rad(a)),y+.531*Math.cos(rad(a)),a],plant}}
+}
+const right=[home('bed'),home('tank'),home('nightstand')]
+const left=[[6.66,4.89],[6.45,3.46],[7.78,5.8]]
+const east=[[9.42,5.08,270],[8.02,5,90],[10.31,3.93]]
+const west=[[6.87,5.08,90],[8.28,5.03,90],[5.94,3.94]]
+const south=[[9.61,2.94,180],[9.66,4.36,180],[8.48,2.02]]
+const northTV=[[6.5,3.98],[6.48,4.97],[6.5,5.89]]
+const westTV=[[7.34,4.61,90],[6.61,4.61],[5.86,4.61,90]]
+const eastTV=[[8.94,4.53,270],[9.69,4.53],[10.41,4.53,270]]
+const corner=[home('desk'),home('palm'),home('sprout'),home('fern')]
+export const ideas=[
+  [
+    studio('Garden lounge',...right,...northTV,...corner),
+    studio('Cinema wall',...right,...westTV,...corner),
+    studio('Sofa by the print',...right,[6.55,5.59,180],[6.55,4.58],[6.55,3.68,180],...corner.slice(0,3),[7.41,4.68]),
+    studio('Window pillow',...east,...northTV,[10.17,2.98,90],[8.76,3.39],[9.16,3.53],[7.4,5.81]),
+    studio('Reading corner',...east,...westTV,home('desk'),[10.29,3.41],[9.91,3.48],[6.05,5.72]),
+    studio('Quiet alcove',...left,...eastTV,home('desk'),[10.2,5.73],[9.84,5.79],[7.72,3.69]),
+    studio('Window lounge',...left,[9.39,3.65],[9.4,4.71],[9.4,5.89],[9.95,2.17],[10.29,5.63],[10.21,5.21],[8.29,5.84]),
+    studio('Library nook',...west,...eastTV,home('desk'),[10.23,5.74],[9.85,5.76],[7.43,3.61]),
+    studio('Sunrise desk',...south,...northTV,[9.94,5.64,180],[8.04,2.22],[7.67,2.13],[6.1,3.29],[8.27,5.60,180]),
+    studio('Open center',...south,...westTV,[7.35,2.17],[10.24,5.68],[10.02,5.32],[6.03,5.81],[8.80,5.60,180]),
+    studio('Bath wall · side',[null,4.89],[6.45,3.46],[7.78,5.8],[9.25,5.59,180],[9.25,4.58],[9.25,3.54,180],[9.95,2.17],[10.29,5.63],[10.21,5.21],[8.19,5.84]),
+    studio('Bath wall · head',[null,4.95,90],[8.28,5.03,90],[5.94,3.74],...eastTV,home('desk'),[10.23,5.74],[9.85,5.76],[7.43,3.61])
+  ],
+  [
+    bedroom('Garden study',[.78,4.16],[2.84,4.79,90],[.48,5.7]),
+    bedroom('Bed by the window',[.79,4.96],[2.36,3.24],[2.86,5.7]),
+    bedroom('North study',[.77,4.16],[2.45,5.75,180],[.52,5.74]),
+    bedroom('Window desk',[2.37,4.97],[.36,4.46,270],[.56,5.72]),
+    bedroom('Twin corners',[2.25,4.03,180],[.65,5.75,180],[2.81,5.7]),
+    bedroom('Long gallery',[1.18,5.35,90],[1.26,3.24],[2.89,5.7]),
+    bedroom('Reading bay',[1.94,5.35,270],[.36,3.86,270],[.38,5.59]),
+    bedroom('South daybed',[1.23,3.64,90],[2.48,5.75,180],[.5,5.66]),
+    bedroom('Study alcove',[1.91,3.65,270],[.36,5.21,270],[2.89,5.69]),
+    bedroom('Soft divider',[1.91,4.52,180],[.36,4.36,270],[2.89,5.7])
+  ]
+]
+export const bounds=[[5.696,1.764,10.585,6.055],[.06,2.947,4.246,6.055]]
+
+// Flood from the bedroom door using the same 34 cm footprint as Walk.
+function blockedRoute(room,items,blocks,area){
+  const remaining=new Set(room?['studyChair','single','builtIn']:['deskChair','bed','wardrobe','sofa','tank'])
+  const barriers=[...blocks,...obstacles(items)].filter(t=>overlaps(t,area))
+  const queue=room?[[3.91,3.16]]:[[5.9,2.33]]
+  const seen=new Set()
+  for(const [x,y] of queue){
+    const id=Math.round(x*10)*100+Math.round(y*10)
+    if(seen.has(id)) continue
+    seen.add(id)
+    if(Math.abs(x-area.x)>area.w/2-.17||Math.abs(y-area.y)>area.d/2-.17) continue
+    const player={x,y,a:0,w:.34,d:.34}
+    if(barriers.some(t=>overlaps(player,t))) continue
+    const reach={...player,w:.58,d:.58}
+    for(const k of remaining) if(footprint(k,items[k]).some(t=>overlaps(reach,t))) remaining.delete(k)
+    if(!remaining.size) return ''
+    queue.push([x+.1,y],[x-.1,y],[x,y+.1],[x,y-.1])
+  }
+  return `No clear path to ${labels[remaining.values().next().value]}`
+}
+
+export function arrange(room,idea,items,blocks,walls){
+  const area=rect(bounds[room])
+  const keys=Object.keys(idea.poses)
+  const recall=[]
+  for(const key of keys){
+    const t=items[key]
+    if(t.stored||!overlaps(area,t)) recall.push(labels[key])
+    const [x,y,a=0]=idea.poses[key]
+    // A null X anchors the bed to the shared bathroom wall, even after resizing.
+    const next={...t,x:x??bounds[0][0]+(a===90?t.d:t.w)/2,y,a,stored:false}
+    items=preview(items,key,key==='rug'?fitLivingRug(next):next)
+  }
+  if(!room&&(items.tv.parent!=='console'||items.tv.stored)){
+    recall.push(labels.tv)
+    items=preview(items,'tv',transfer('tv',{...items.tv,stored:false},'console',items))
+    keys.push('tv')
+  }
+  for(const key of keys){
+    const error=placementError(key,items,blocks,walls)
+    if(error) return {items,error:`${labels[key]}: ${error}`}
+  }
+  const access=room?rect([3.12,3.02,3.76,5.89]):rect([5.7,2.02,6.73,2.73])
+  for(const [key,t] of Object.entries(items)){
+    if(solid(key,t)&&footprint(key,t).some(p=>overlaps(p,access))) return {items,error:`${labels[key]} blocks access`}
+  }
+  return {items,recall,error:blockedRoute(room,items,blocks,area)}
+}
