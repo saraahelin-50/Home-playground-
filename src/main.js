@@ -248,7 +248,7 @@ async function load(){
     const [x,y,,,z=0]=['desk','wardrobe'].includes(key)?sizes[key]:nativeSizes[key]
     const [,,w,d]=sizes[key]
     const pivot=new T.Group()
-    if(key!=='bedShelf') obj.position.set(-x,-y,-z)
+    if(!['bed','single','bedShelf'].includes(key)) obj.position.set(-x,-y,-z)
     const choices=[obj]
     pivot.add(...choices)
     const contact=shadow(w,d)
