@@ -49,6 +49,7 @@ export const ideas=[
     bedroom('Soft divider',[1.91,4.52,180],[.36,4.36,270],[2.89,5.7])
   ]
 ]
+const defaultLivingRoom=ideas[0].find(idea=>idea.name==='Window lounge')
 export const bounds=[[5.696,1.764,10.585,6.055],[.06,2.947,4.246,6.055]]
 
 // Flood from the bedroom door using the same 34 cm footprint as Walk.
@@ -102,7 +103,8 @@ export function arrange(room,idea,items,blocks,walls){
 
 export function startingDesign(style,blocks,walls,night=false){
   const design=preset(style,night)
-  const layout=arrange(0,ideas[0][0],design.items,blocks,walls)
+  if(!defaultLivingRoom) throw new Error('Missing default living-room layout')
+  const layout=arrange(0,defaultLivingRoom,design.items,blocks,walls)
   if(layout.error) throw new Error(`Default main-room layout: ${layout.error}`)
   return {...design,items:layout.items}
 }
