@@ -22,6 +22,7 @@ For an AI coding assistant, see [AGENTS.md](AGENTS.md). You can start by pasting
 ## Try it
 
 - **Dollhouse:** drag the floor to orbit or scroll to zoom. Drag a piece, then click empty space to apply. Escape cancels. The editor has rotation, finish and size controls where supported. Select either bed to choose from eight designs and recolor its stand, linens, blanket, throw and pillow separately; sofa pillows and its throw can also be recolored.
+- **Finish colors:** apply a custom color to add it to the seven recent color swatches, replacing the least recently used color. The swatches are remembered in this browser independently of saved designs; cancelled previews do not change them.
 - **Plan:** drag the floor to pan. The green staging mat is temporary parking for furniture, including the makeup table. Use **Furniture** to find hidden objects, show the mat again or select a piece and use **Locate**.
 - **Layouts:** the main room starts with the Window lounge layout. Preview 12 living-room or 10 bedroom proposals. Apply recalls missing items; Undo reverses the layout. A real fit conflict needs resolving first. Measurements are for planning, not construction.
 - **Furniture style** and **Apartment style** are independent. Scroll the preview strips. Apply or Cancel, then try **Colors** and **Lighting**. The living-room rug is solid deep pile in every style.

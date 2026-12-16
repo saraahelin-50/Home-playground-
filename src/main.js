@@ -89,6 +89,9 @@ const walkDistance=2.2
 let azimuth=0, pitch=1.02, zoom=1, yaw=pi+.03, tilt=.17, distance=walkDistance
 const target=new V(5.32,3.07,.46)
 const storage='playground.003.v1'
+const swatchStorage='playground.finish-swatches.v1'
+const defaultSwatches={Clay:'#c66048',Rose:'#e3a398',Honey:'#e7ad45',Fern:'#679675',Lagoon:'#306673',Plum:'#80537b',Linen:'#f4e3c4'}
+let swatches=Object.values(defaultSwatches), pendingSwatches=new Map(),swatchStorageError=false
 const keys=new Set()
 function surface(wood){
   const n=512, data=new Uint8Array(n*n*4)
@@ -509,11 +512,41 @@ function finishOptions(){
 }
 function paint(color){
   const {label}=finishes[$('#finish').value]
-  if(color) draft.colors[label]=color
-  else delete draft.colors[label]
+  pendingSwatches.delete(label)
+  if(color){
+    draft.colors[label]=color
+    pendingSwatches.set(label,color)
+  }else delete draft.colors[label]
   repaint()
 }
+function drawSwatches(){
+  const holder=$('#swatches')
+  holder.replaceChildren()
+  for(const hex of swatches){
+    const button=document.createElement('button')
+    const name=Object.keys(defaultSwatches).find(key=>defaultSwatches[key]===hex)||`Custom color ${hex}`
+    button.title=name
+    button.setAttribute('aria-label',name)
+    button.style.background=button.dataset.hex=hex
+    button.onclick=()=>paint(hex)
+    holder.append(button)
+  }
+}
+function rememberSwatches(){
+  const colors=[...pendingSwatches].filter(([label,color])=>draft.colors[label]===color).map(([,color])=>color)
+  if(!colors.length) return
+  for(const color of colors) swatches=[...swatches.filter(hex=>hex!==color),color].slice(-7)
+  drawSwatches()
+  try{
+    localStorage.setItem(swatchStorage,JSON.stringify(swatches))
+  }catch(error){
+    console.warn('Could not save finish colors',error)
+    swatchStorageError=true
+    message('Changes applied · finish colors could not be saved in this browser')
+  }
+}
 function edit(key,defer=false){
+  pendingSwatches.clear()
   selected=key
   draft=key?structuredClone(design.items[key]):null
   panel.hidden=!key||defer
@@ -743,6 +776,8 @@ function selectPiece(key){
     message($('small').textContent)
     return false
   }
+  swatchStorageError=false
+  rememberSwatches()
   if(JSON.stringify(draft)===JSON.stringify(design.items[selected])) edit(key)
   else commit({...design,items:displayed},key)
   return true
@@ -1007,14 +1042,18 @@ function bindEditor(){
   $('#finish').onchange=repaint
   $('#custom').oninput=e=>paint(e.target.value)
   $('#unpaint').onclick=()=>paint(null)
-  for(const [name,hex] of Object.entries({Clay:'#c66048',Rose:'#e3a398',Honey:'#e7ad45',Fern:'#679675',Lagoon:'#306673',Plum:'#80537b',Linen:'#f4e3c4'})){
-    const button=document.createElement('button')
-    button.title=name
-    button.setAttribute('aria-label',name)
-    button.style.background=button.dataset.hex=hex
-    button.onclick=()=>paint(hex)
-    $('#swatches').append(button)
+  try{
+    const saved=localStorage.getItem(swatchStorage)
+    if(saved!==null){
+      const colors=JSON.parse(saved)
+      if(!Array.isArray(colors)||colors.length!==7||colors.some(hex=>typeof hex!=='string'||!/^#[0-9a-f]{6}$/.test(hex))||new Set(colors).size!==7)
+        throw new Error('Invalid saved finish colors')
+      swatches=colors
+    }
+  }catch(error){
+    console.warn('Could not read saved finish colors',error)
   }
+  drawSwatches()
   $('#turn').onclick=()=>rotate()
   $('#back').onclick=()=>rotate(-15)
   $('#cancel').onclick=()=>edit(null)
@@ -1024,7 +1063,7 @@ function bindEditor(){
     message('Set aside · bring back from All objects')
   }
   $('#apply').onclick=()=>{
-    if(selectPiece(null)) message('Changes applied')
+    if(selectPiece(null)) message(swatchStorageError?'Changes applied · finish colors could not be saved in this browser':'Changes applied')
   }
   $('#undo').onclick=()=>historyStep(past,future)
   $('#redo').onclick=()=>historyStep(future,past)
