@@ -6,7 +6,8 @@
   "engines": {"node": ">=22"},
   "scripts": {
     "start": "node src/serve.js",
-    "review": "node src/review.js"
+    "review": "node src/review.js",
+    "build:pages": "node src/build-pages.js"
   },
   "dependencies": {"three": "0.180.0"},
   "devDependencies": {"playwright": "1.61.1"}
