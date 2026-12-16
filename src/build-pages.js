@@ -7,6 +7,7 @@ const files = [
   ['src/main.js', 'main.js'],
   ['src/art.js', 'art.js'],
   ['src/layout.js', 'layout.js'],
+  ['src/living-room.js', 'living-room.js'],
   ['src/ideas.js', 'ideas.js'],
   ['src/harbor.js', 'harbor.js'],
   ['src/style.css', 'style.css'],

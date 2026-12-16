@@ -5,6 +5,7 @@ import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, ove
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
 import {ideas,bounds,arrange,startingDesign} from './ideas.js'
 import {harbor} from './harbor.js'
+import {livingRoom,livingShell,roomCollision,clipLivingFloor} from './living-room.js'
 
 const $=s=>document.querySelector(s)
 const canvas=$('#view'), notice=$('#notice'), panel=$('aside')
@@ -148,23 +149,29 @@ function shadow(w,d){
 }
 async function load(){
   const [meta,data]=await Promise.all([fetch('./home.json').then(r=>r.json()),fetch('./home.bin').then(r=>r.arrayBuffer())])
-  blocks=meta.blocks.map(rect)
-  walls=meta.walls.map(rect)
+  const collision=roomCollision(meta)
+  blocks=collision.blocks.map(rect)
+  walls=collision.walls.map(rect)
   let offset=0
-  for(const [key,label,rgb,n] of meta.parts){
+  for(const [key,label,rgb,count] of meta.parts){
     const parent=groups[key]??=new T.Group()
     const geo=new T.BufferGeometry()
-    const src=new Int16Array(data,offset,n*6)
-    offset+=n*12
+    const src=new Int16Array(data,offset,count*6)
+    offset+=count*12
     if(key==='dining'||key==='wardrobe'||key==='rug'||key==='bed'||key==='single'||label==='Copper tetra') continue
-    const pos=new Float32Array(n*3), normal=new Float32Array(n*3)
-    for(let j=0;j<n*3;j++){
+    if(['studioNorth','studioSouth','eastWall'].includes(key)||
+      (key==='privacy'&&!label.startsWith('Bathroom'))) continue
+    let pos=new Float32Array(count*3), normal=new Float32Array(count*3)
+    for(let j=0;j<count*3;j++){
       const k=Math.floor(j/3)*6+j%3
       pos[j]=src[k]/4000+(j%3===0?5:0)
       normal[j]=src[k+3]/32000
     }
+    if(key==='fixed'&&(label.startsWith('Sawn')||label==='Apartment - oak floor joints'))
+      [pos,normal]=clipLivingFloor(pos,normal)
+    const n=pos.length/3
     geo.setAttribute('position',new T.BufferAttribute(pos,3))
-    if(key==='desk') geo.translate(-10.037,-2.034,0).scale(1.2/1.05,.8/.52,1).translate(9.96,2.17,0)
+    if(key==='desk') geo.translate(-10.037,-2.034,0).scale(1.2/1.05,.8/.52,1).translate(sizes.desk[0],sizes.desk[1],0)
     geo.setAttribute('normal',new T.BufferAttribute(normal,3))
     if(key==='tank'&&label==='Ink'){
       // Omit the original eye triangles, but retain the rim and LED hood.
@@ -204,6 +211,7 @@ async function load(){
       key==='sofa'&&label==='Flax'?'Couch pillow 2':label
     materials.push({mat,key,index:tints.indexOf(label),label:paint?'Wall paint':fabric,base:mat.color.clone()})
   }
+  measuredLivingRoom()
   groups.dining=fixedTable(sizes.dining,surfaces.dining,woodGrain)
   groups.rug=plushRug(sizes.rug)
   for(const {material:mat} of groups.rug.children){
@@ -267,12 +275,26 @@ async function load(){
   contact.position.z=.004
   player.add(contact)
   player.traverse(o=>{o.castShadow=false})
-  for(const [x,y,X,Y] of meta.walls){
+  for(const [x,y,X,Y] of collision.walls){
     const w=X-x,d=Y-y
     const s=shadow(Math.max(.26,w*.63),Math.max(.26,d*.63))
     s.position.set((x+X)/2,(y+Y)/2,.015)
     s.material.opacity=.53
     house.add(s)
+  }
+  function measuredLivingRoom(){
+    function box(key,label,color,x1,y1,z1,x2,y2,z2,glass=false){
+      if(x2<=x1||y2<=y1||z2<=z1) throw Error(`Invalid living-room geometry: ${key}`)
+      const mat=new T.MeshStandardMaterial({color,roughness:.8,side:T.DoubleSide,
+        transparent:glass,opacity:glass?.18:1,depthWrite:!glass})
+      const mesh=new T.Mesh(new T.BoxGeometry(x2-x1,y2-y1,z2-z1),mat)
+      mesh.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2)
+      mesh.castShadow=!glass
+      mesh.receiveShadow=true
+      groups[key].add(mesh)
+      materials.push({mat,key,index:-1,label,base:mat.color.clone()})
+    }
+    for(const dimensions of livingShell()) box(...dimensions)
   }
 }
 const mark=new T.Group()
@@ -696,7 +718,8 @@ function lookOutside(){
   eyeView=!!seated||!eyeView
   const {x,y}=player.position
   const east=x>5.6
-  yaw=eyeView?Math.atan2((east?10.65:0)-x,y-(east?3.93:y>2.9?4.17:1.19)):player.rotation.z
+  const windowCenter=(livingRoom.windowSouth+livingRoom.windowNorth)/2
+  yaw=eyeView?Math.atan2((east?livingRoom.east:0)-x,y-(east?windowCenter:y>2.9?4.17:1.19)):player.rotation.z
   tilt=eyeView?.025:.17
   walkControls()
 }
@@ -1272,6 +1295,10 @@ function bind(){
           if(fit) next.items=preview(next.items,k,fit)
           else conflicts.push(labels[k])
         }
+      }
+      for(const [k,item] of Object.entries(next.items)){
+        if(!item.stored&&!item.parent&&!fixed.has(k)&&placementError(k,next.items,blocks,walls)&&!conflicts.includes(labels[k]))
+          conflicts.push(labels[k])
       }
       commit(next)
       message(conflicts.length?`Check clearance: ${conflicts.join(', ')}`:'Saved design restored')

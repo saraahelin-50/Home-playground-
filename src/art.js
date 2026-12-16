@@ -144,28 +144,32 @@ export function fixedTable([x,y,w,d],height,grain){
 
 export function cornerWardrobe([x,y]){
   const p=new T.Group()
+  const body=group(p,0,0,.012*(1-2/2.1))
+  body.scale.z=2/2.1
   const white=new T.MeshStandardMaterial({color:'#eee8de',name:'Wardrobe - Warm White'})
   const slot=new T.MeshStandardMaterial({color:'#58483c',name:'Wardrobe - Drawer Recess'})
   const mirror=new T.MeshStandardMaterial({color:'#a6c2c3',roughness:.15,metalness:.18,name:'Wardrobe - Mirror'})
   for(let i=0;i<3;i++){
     const u=x-.8+i*.5
-    box(p,white,u,y-.414,1.062,.5,.022,2.1,.003)
-    for(const s of [-1,1]) box(p,white,u+s*.242,y-.25,1.062,.016,.35,2.1,.002)
-    for(const z of [.022,.9415,1.311,1.681,2.102]) box(p,white,u,y-.25,z,.47,.35,.02,.003)
+    box(body,white,u,y-.414,1.062,.5,.022,2.1,.003)
+    for(const s of [-1,1]) box(body,white,u+s*.242,y-.25,1.062,.016,.35,2.1,.002)
+    for(const z of [.022,.9415,1.311,1.681,2.102]) box(body,white,u,y-.25,z,.47,.35,.02,.003)
     for(let j=0;j<4;j++){
       const z=.145+j*.225
-      box(p,white,u,y-.095,z,.465,.04,.221,.006)
-      box(p,slot,u,y-.076,z+.084,.11,.004,.014,.002)
+      box(body,white,u,y-.095,z,.465,.04,.221,.006)
+      box(body,slot,u,y-.076,z+.084,.11,.004,.014,.002)
     }
   }
-  box(p,white,x+.75,y,1.062,.6,.85,2.1,.009)
-  box(p,mirror,x+.449,y+.175,1.062,.004,.50,2.04,.002)
-  for(let i=0;i<2;i++) box(p,white,x+.6+i*.3,y+.413,1.062,.297,.024,2.098,.005)
+  box(body,white,x+.75,y,1.062,.6,.85,2.1,.009)
+  box(body,mirror,x+.449,y+.175,1.062,.004,.50,2.04,.002)
+  for(let i=0;i<2;i++) box(body,white,x+.6+i*.3,y+.413,1.062,.297,.024,2.098,.005)
   return p
 }
 
 export function makeupTable([x,y]){
   const p=new T.Group(),frame=new T.MeshStandardMaterial({color:'#282528',roughness:.57,metalness:.28})
+  const mirror=group(p,0,0,.78*(1-(1.32-.78)/(1.391-.78)))
+  mirror.scale.z=(1.32-.78)/(1.391-.78)
   box(p,frame,x,y,.768,1,.42,.024,.012)
   box(p,frame,x,y,.704,.958,.395,.109,.01)
   box(p,'#393639',x,y-.198,.704,.61,.012,.1,.005)
@@ -176,14 +180,14 @@ export function makeupTable([x,y]){
       disc(p,frame,x+s*.459,y+j*.177,.012,.016,.016)
     }
     thread(p,frame,[[.459,-.177],[.459,.105],[.44,.16],[.38,.177],[0,.177]].map(([u,v])=>[x+s*u,y+v,.18]),.008)
-    thread(p,frame,[[.31,.775],[.31,1.01],[.302,1.085],[.266,1.127],[.16,1.145]].map(([u,z])=>[x+s*u,y+.177,z]),.009)
+    thread(mirror,frame,[[.31,.775],[.31,1.01],[.302,1.085],[.266,1.127],[.16,1.145]].map(([u,z])=>[x+s*u,y+.177,z]),.009)
   }
   for(const [radius,depth,color] of [[.18,.018,frame],[.169,.021,new T.MeshStandardMaterial({color:'#d2dfeb',metalness:.23,roughness:.16})]]){
     const shape=new T.Shape()
     shape.absarc(0,.066,radius,0,Math.PI)
     shape.absarc(0,-.066,radius,Math.PI,2*Math.PI)
     const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:28})
-    add(p,geo,color,x,y+.188,1.145).rotation.x=Math.PI/2
+    add(mirror,geo,color,x,y+.188,1.145).rotation.x=Math.PI/2
   }
   return p
 }
@@ -287,12 +291,12 @@ export function furniture(key,i) {
   const metal=new T.MeshStandardMaterial({color:frame===1?'#bf9559':'#64636a',metalness:.48,roughness:.28})
   const gold=i<4?'#ce903e':frame%2?metal:wood, retro=i===1, zen=i===2
   if(key==='sofa' || key==='single' || key==='bed') {
-    const bed=key!=='sofa', w=key==='bed'?1.8:bed?1.25:1.37, d=key==='bed'?2.26:bed?2:.73
+    const bed=key!=='sofa', w=key==='bed'?1.6:bed?1.25:1.37, d=bed?2:.73
     const y=bed?.9:-.29, h=zen?.19:.29
     const stand=namedMaterial(zen||profile===0?wood:seat,'Bed stand')
     box(p,bed?stand:zen||profile===0?wood:seat,0,0,h,w,d,.22,zen||profile===0?.03:.11)
     if(frame===2) box(p,bed?stand:wood,0,0,.125,w-.08,d-.08,.24)
-    if(frame===3) box(p,bed?stand:metal,0,0,.205,w+.01,d,.04)
+    if(frame===3) box(p,bed?stand:metal,0,0,.205,w+(key==='bed'?0:.01),d,.04)
     for(const s of [-1,1]) {
       for(const j of [-1,1]) disc(p,bed?stand:zen?wood:gold,s*(w/2-.1),j*(d/2-.11),h/2,.032,h,.044)
       if(!bed) {
@@ -329,7 +333,7 @@ export function furniture(key,i) {
       const pillow=namedMaterial(cream,'Bed pillow')
       box(p,linen,0,0,h+.21,w,1.94,.22,.1)
       box(p,blanket,0,-.25,h+.33,w,1.48,.14,.07)
-      box(p,throwMat,0,-.69,h+.385,w+.01,.46,.056)
+      box(p,throwMat,0,-.69,h+.385,w+(key==='bed'?0:.01),.46,.056)
       box(p,pillow,0,.64,h+.37,.85,.4,.18,.09)
       if(i>=24){
         if(i===24){
@@ -338,13 +342,13 @@ export function furniture(key,i) {
           box(p,stand,0,0,h+1.28,w,.07,.07,.025)
           box(p,stand,0,0,h+1.28,.07,d,.07,.025)
         }else if(i===25){
-          box(p,stand,0,d/2-.04,h+.62,w+.04,.13,.92,.07)
+          box(p,stand,0,d/2-(key==='bed'?.065:.04),h+.62,w+(key==='bed'?0:.04),.13,.92,.07)
           for(let x=-1;x<=1;x++) box(p,stand,x*w*.28,d/2-.11,h+.62,.018,.025,.72,.008)
         }else if(i===26){
           box(p,stand,0,-d/2+.065,.22,w-.08,.12,.34,.025)
-          for(const sx of [-1,1]) box(p,stand,sx*w*.24,-d/2-.002,.23,w*.38,.025,.23,.015)
+          for(const sx of [-1,1]) box(p,stand,sx*w*.24,-d/2+(key==='bed'?.0125:-.002),.23,w*.38,.025,.23,.015)
         }else{
-          box(p,stand,0,d/2-.05,h+.58,w+.04,.14,.76,.08)
+          box(p,stand,0,d/2-(key==='bed'?.07:.05),h+.58,w+(key==='bed'?0:.04),.14,.76,.08)
           for(let x=-1;x<=1;x++) ball(p,stand,x*w*.28,d/2-.12,h+.95,.11,.06,.11)
         }
       }
