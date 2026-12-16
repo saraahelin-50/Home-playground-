@@ -22,7 +22,7 @@
 
 ## Scale and assumptions
 
-The window desk is 120 × 80 cm. The wardrobe run is 210 × 35 cm with a 60 cm corner extending 50 cm more (85 cm overall depth), mirror on the inner return. The aquarium is 95 × 40 × 98 cm including stand. The makeup table is 100 × 42 cm; heights are estimated. The 200 × 245 cm plain deep-pile rug is resizable. Keep the rounded kitchen table fixed and independent of styles. Other dimensions and clearances are provisional; this is not a construction or safety assessment.
+The double bed is 200 × 160 cm, and the window desk is 120 × 80 cm. The 200 cm-high wardrobe run is 210 × 35 cm with a 60 cm corner extending 50 cm more (85 cm overall depth), mirror on the inner return. The aquarium is 95 × 40 × 98 cm including stand. The makeup table is 100 × 42 × 132 cm. The 200 × 245 cm plain deep-pile rug is resizable. Keep the rounded kitchen table fixed and independent of styles. Other dimensions and clearances are provisional; this is not a construction or safety assessment.
 
 ## Development checks
 

@@ -1,4 +1,6 @@
 // Native pivots and contact footprints in metres; soft goods and foliage overhang.
+import {livingRoom} from './living-room.js'
+
 export const rooms={
   'Living room':{
     bed:'Double bed',wardrobe:'Corner wardrobe',tank:'Aquarium & stand',nightstand:'Bedside table',
@@ -46,7 +48,7 @@ export const sizes={
   bathDoor:[4.971,2.897,1.35,.1],kitchenWest:[0,1.449,.12,2.898],kitchenNorth:[1.788,2.791,3.456,.1],
   kitchenEast:[2.521,2.4,.1,.78],entry:[2.361,0,4.722,.12],hallEast:[4.723,.852,.12,1.704],
   hallWest:[3.515,1.44,.1,2.68],cupboard:[3.018,2.01,.994,.1],
-  bed:[8.846,4.89,1.8,2.26],wardrobe:[7.71,2.255,1.52,.97],tank:[8.59,3.47,.95,.40],
+  bed:[8.846,4.89,1.6,2],wardrobe:[7.71,2.255,1.52,.97],tank:[8.59,3.47,.95,.40],
   sofa:[6.496,3.98,1.41,.76],table:[6.48,4.965,.59,.59],rug:[6.74,4.65,2,2.45],
   single:[2.34,4.99,1.28,2.07],study:[.734,3.238,1.05,.52],desk:[10.037,2.034,1.05,.52],
   deskChair:[10.037,2.565,.48,.46],studyChair:[.734,3.769,.48,.46],
@@ -99,13 +101,17 @@ for(const key of ['study','desk']){
 for(const [key,[parent,x,y,w,d,z=surfaces[parent]]] of Object.entries(attachments)) sizes[key]=[x,y,w,d,z]
 // Mesh origins in the original export stay fixed when measured furniture replaces it.
 export const nativeSizes={...sizes}
-sizes.wardrobe=[7.85,2.195,2.10,.85]
-sizes.desk=[9.96,2.17,1.20,.80]
-sizes.deskChair=[9.96,2.84,.48,.46]
+const wardrobeHeight=z=>.012+(z-.012)*2/2.1
+surfaces.wardrobe=wardrobeHeight(surfaces.wardrobe)
+sizes.wardrobe=[7.85,2.27,2.10,.85]
+sizes.desk=[9.75,2.24,1.20,.80]
+sizes.deskChair=[9.75,2.91,.48,.46]
+sizes.curtains=[livingRoom.east-.165,(livingRoom.windowSouth+livingRoom.windowNorth)/2,.14,3.32,.043]
+sizes.board=[9.98,livingRoom.south+.036,.785,.06,1.158]
 for(const [key,[parent]] of Object.entries(attachments)){
   const [x,y,...rest]=sizes[key]
-  if(parent==='wardrobe') sizes[key]=[x>8?7.05:7.55,1.945,...rest]
-  if(parent==='desk') sizes[key]=[9.96+(x-10.037)*1.2/1.05,2.17+(y-2.034)*.8/.52,...rest]
+  if(parent==='wardrobe') sizes[key]=[x>8?7.05:7.55,2.02,rest[0],rest[1],wardrobeHeight(rest[2])]
+  if(parent==='desk') sizes[key]=[9.75+(x-10.037)*1.2/1.05,2.24+(y-2.034)*.8/.52,...rest]
 }
 export const limits={
   bed:[120,220,180,250],single:[80,155,170,230],wardrobe:[110,225,70,120],
@@ -133,7 +139,7 @@ export function preset(style,night=false){
   for(const [key,[x,y,w,d,z=0]] of Object.entries(sizes)){
     items[key]={x,y,w,d,z,a:0,i:variants(key)?style:0,parent:attachments[key]?.[0]||'',colors:{},stored:false}
   }
-  return {version:5,style,finish:0,palette:style%4,night,time:night?1260:720,items}
+  return {version:6,style,finish:0,palette:style%4,night,time:night?1260:720,items}
 }
 function rotate(x,y,a){
   const c=Math.cos(rad(a)),s=Math.sin(rad(a))
@@ -194,9 +200,11 @@ export const staging=rect([11,0,14.6,6.1])
 export const staged=t=>t.x>=staging.x-staging.w/2
 export function inside(t){
   return corners(t).every(({x,y})=>x>=.059&&y>=.059&&x<=10.586&&y<=6.056)&&
-    !overlaps(t,rect([4.663,0,10.71,1.764]))
+    !overlaps(t,rect([4.663,0,10.71,1.764]))&&
+    corners(t).every(({x,y})=>x<livingRoom.west||(x<=livingRoom.east&&y>=livingRoom.south))
 }
-export const clearances=[[5.68,1.85,6.59,2.75],[3.63,2.94,4.24,3.54],[3.43,.74,3.7,1.36],
+export const clearances=[[livingRoom.west-.016,livingRoom.doorSouth,livingRoom.west+.894,livingRoom.doorNorth],
+  [3.63,2.94,4.24,3.54],[3.43,.74,3.7,1.36],
   [3.65,.06,4.54,2.94],[4.54,1.87,5.69,2.78],[4.7,2.78,5.44,3.19]].map(rect)
 export function obstacles(items){
   return Object.entries(items).flatMap(([k,t])=>solid(k,t)?footprint(k,t):[])
@@ -292,7 +300,8 @@ export function nearby(key,items,blocks,walls){
 export function fitLivingRug(t){
   const c=Math.abs(Math.cos(rad(t.a))),s=Math.abs(Math.sin(rad(t.a)))
   const x=(t.w*c+t.d*s)/2,y=(t.d*c+t.w*s)/2
-  return {...t,x:Math.max(5.73+x,Math.min(10.55-x,t.x)),y:Math.max(1.8+y,Math.min(6.02-y,t.y))}
+  return {...t,x:Math.max(livingRoom.west+.034+x,Math.min(livingRoom.east-.035-x,t.x)),
+    y:Math.max(livingRoom.south+.036+y,Math.min(livingRoom.north-.035-y,t.y))}
 }
 function upgradeRug(t){
   const color=t.colors.Clay??Object.values(t.colors)[0]
@@ -332,7 +341,7 @@ export function restoreDesign(saved){
       }
       return result
     }
-    if(![2,3,4,5].includes(saved.version)) throw Error('Unknown version')
+    if(![2,3,4,5,6].includes(saved.version)) throw Error('Unknown version')
     if(saved.palette!==undefined){
       if(![0,1,2,3].includes(saved.palette)) throw Error('Unknown palette')
       result.palette=saved.palette
@@ -343,8 +352,14 @@ export function restoreDesign(saved){
     for(const [key,base] of Object.entries(result.items)){
       if(key==='dining') continue
       const previous=saved.items[key]
-      const t=key==='rug'&&saved.version<5?upgradeRug(previous):
+      let t=key==='rug'&&saved.version<5?upgradeRug(previous):
         key==='tank'&&previous?.d===.48?{...previous,d:base.d}:previous
+      if(saved.version<6&&key==='bed'&&t?.w===1.8&&t.d===2.26) t={...t,w:base.w,d:base.d}
+      if(saved.version<6&&t?.parent==='wardrobe'&&attachments[key]?.[0]==='wardrobe'&&wardrobe){
+        const height=t.z-wardrobe.z
+        if([.9515,1.321,1.691].some(z=>Math.abs(height-z)<.001))
+          t={...t,z:wardrobe.z+wardrobeHeight(height)}
+      }
       if(!t&&(rooms.Walls[key]||['makeup','pouffe','binA','binB','knitsA','knitsB','wardrobeBooks','bedShelf'].includes(key))) continue
       if(![t.x,t.y,t.z,t.a,t.w,t.d].every(Number.isFinite)||!validItemIndex(key,t.i)||(!variants(key)&&t.i!==0)||
          !(decor(key)?surfaceOptions(key).includes(t.parent):t.parent==='')||

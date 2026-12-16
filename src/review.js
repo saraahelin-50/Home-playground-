@@ -3,11 +3,65 @@ import assert from 'node:assert/strict'
 import {mkdir,readFile} from 'node:fs/promises'
 import {labels,placementError,preset,preview,rect,restoreDesign,obstacles,overlaps,corners,local,footprint} from './layout.js'
 import {ideas,arrange,startingDesign} from './ideas.js'
+import {livingRoom,livingShell,roomCollision,clipLivingFloor} from './living-room.js'
 
 await mkdir('output',{recursive:true})
-const meta=JSON.parse(await readFile('assets/home.json','utf8'))
+const original=JSON.parse(await readFile('assets/home.json','utf8'))
+const meta={...original,...roomCollision(original)}
+const near=(actual,expected)=>assert(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`)
+near(livingRoom.north-livingRoom.south,4.22)
+near(livingRoom.east-livingRoom.west,4.69)
+near(livingRoom.wallEast-livingRoom.wallWest,4.75)
+near(livingRoom.north-livingRoom.windowNorth,.74)
+near(livingRoom.windowNorth-livingRoom.windowSouth,2.81)
+near(livingRoom.windowSouth-livingRoom.south,.67)
+near(livingRoom.doorNorth-livingRoom.doorSouth,1)
+const shell=livingShell()
+const windowSill=shell.find(([key,label,,,y,z,,Y,Z])=>key==='eastWall'&&label==='Wall paint'&&z===0&&Z===.76)
+near(windowSill[7]-windowSill[4],2.81)
+near(livingRoom.north-windowSill[7],.74)
+near(windowSill[4]-livingRoom.south,.67)
+const lintel=shell.find(([key,label,,,y,z,,Y])=>key==='privacy'&&label==='Wall paint'&&z===2.04)
+near(lintel[7]-lintel[4],1)
+for(const key of ['studioNorth','studioSouth']){
+  const side=shell.find(([id,label,,x])=>id===key&&label==='Wall paint'&&x===livingRoom.wallWest)
+  near(side[6]-side[3],4.75)
+}
+for(const walls of [meta.walls,meta.blocks]){
+  assert(walls.some(([x,y,X,Y])=>x===livingRoom.east&&y<livingRoom.windowSouth&&X>livingRoom.east&&Y>livingRoom.windowNorth))
+  assert(!walls.some(([x,y,X,Y])=>x<livingRoom.west&&X>=livingRoom.west&&
+    y<livingRoom.doorSouth+.5&&Y>livingRoom.doorSouth+.5))
+}
+const [floorVertices]=clipLivingFloor(
+  new Float32Array([5,1.8,0,10.6,1.8,0,10.6,6,0]),
+  new Float32Array([0,0,1,0,0,1,0,0,1]))
+assert(floorVertices.length>0)
+for(let i=0;i<floorVertices.length;i+=3)
+  assert(floorVertices[i]<=livingRoom.west+1e-5||
+    (floorVertices[i]<=livingRoom.east+1e-5&&floorVertices[i+1]>=livingRoom.south-1e-5))
 const {items}=preset(0)
+assert.deepEqual([items.bed.w,items.bed.d],[1.6,2])
+assert.deepEqual([items.makeup.w,items.makeup.d],[1,.42])
+assert.deepEqual([items.desk.w,items.desk.d],[1.2,.8])
+assert.deepEqual([items.tank.w,items.tank.d],[.95,.4])
+const oldBed=preset(0)
+oldBed.version=5
+Object.assign(oldBed.items.bed,{x:7.25,y:4.5,a:90,w:1.8,d:2.26})
+oldBed.items.binA.z=.9515
+const migratedBed=restoreDesign(oldBed).items
+assert.deepEqual([migratedBed.bed.x,migratedBed.bed.y,migratedBed.bed.a,migratedBed.bed.w,migratedBed.bed.d],[7.25,4.5,90,1.6,2])
+near(migratedBed.binA.z,items.binA.z)
+Object.assign(oldBed.items.bed,{w:1.75,d:2.2})
+assert.deepEqual([restoreDesign(oldBed).items.bed.w,restoreDesign(oldBed).items.bed.d],[1.75,2.2])
+oldBed.version=6
+Object.assign(oldBed.items.bed,{w:1.8,d:2.26})
+assert.deepEqual([restoreDesign(oldBed).items.bed.w,restoreDesign(oldBed).items.bed.d],[1.8,2.26])
 const defaultDesign=startingDesign(0,meta.blocks.map(rect),meta.walls.map(rect))
+const previousRoom=preset(0)
+Object.assign(previousRoom.items.desk,{x:9.96,y:2.17})
+const restoredRoom=restoreDesign(previousRoom)
+assert.equal(restoredRoom.items.desk.x,9.96)
+assert(placementError('desk',restoredRoom.items,meta.blocks.map(rect),meta.walls.map(rect)))
 const defaultLivingRoom=ideas[0].find(idea=>idea.name==='Window lounge')
 assert(defaultLivingRoom)
 for(const key of Object.keys(defaultLivingRoom.poses).filter(key=>key!=='rug')){
@@ -46,17 +100,17 @@ assert.equal(absent.error,'')
 assert.equal(absent.recall.length,3)
 assert.equal(absent.items.tv.parent,'console')
 assert.match(studioPreview({bed:{...items.bed,d:2.5}}).error,/Double bed/)
-const resized=studioPreview({bed:{...items.bed,w:1.6}})
+const resized=studioPreview({bed:{...items.bed,w:1.7}})
 assert(!resized.error)
-assert.equal(resized.items.bed.w,1.6)
+assert.equal(resized.items.bed.w,1.7)
 for(const [room,list] of ideas.entries()){
   assert(list.length>=10)
   assert.equal(new Set(list.map(i=>JSON.stringify(i.poses))).size,list.length)
   for(const idea of list){
     const result=arrange(room,idea,items,meta.blocks.map(rect),meta.walls.map(rect))
     assert(!result.error,`${idea.name}: ${result.error}`)
-    if(!room) assert(corners(result.items.rug).every(({x,y})=>x>5.696&&x<10.585&&y>1.764&&y<6.055),idea.name)
-    if(idea.name.startsWith('Bath wall')) assert(Math.abs(Math.min(...corners(result.items.bed).map(p=>p.x))-5.696)<.0001)
+    if(!room) assert(corners(result.items.rug).every(({x,y})=>x>livingRoom.west&&x<livingRoom.east&&y>livingRoom.south&&y<livingRoom.north),idea.name)
+    if(idea.name.startsWith('Bath wall')) assert(Math.abs(Math.min(...corners(result.items.bed).map(p=>p.x))-livingRoom.west)<.0001)
     for(const key of Object.keys(items)){
       assert.equal(placementError(key,result.items,meta.blocks.map(rect),meta.walls.map(rect)),'',`${idea.name}: ${key}`)
     }
@@ -139,12 +193,43 @@ try {
   const errors=[]
   page.on('pageerror',e=>{console.error(e);errors.push(e)})
   page.on('console',msg=>{if(msg.type()==='error'){console.error(msg.text());errors.push(msg.text())}})
-  await page.goto('http://127.0.0.1:43104/')
+  await page.route('**/main.js',async route=>{
+    const response=await route.fetch()
+    const body=await response.text()
+    await route.fulfill({response,body:body+`
+      window.reviewFurnitureBounds=key=>{
+        const model=pieces[key].choices[0].clone(true)
+        model.position.set(0,0,0)
+        return new T.Box3().setFromObject(model).getSize(new T.Vector3()).toArray()
+      }
+    `})
+  })
+  await page.goto(process.env.REVIEW_URL||'http://127.0.0.1:43104/')
   async function ready(){
     await page.waitForSelector('header:not([inert])')
     await page.click('#home')
   }
   await ready()
+  const meshDimensions=await page.evaluate(async()=>{
+    const T=await import('three')
+    const {furniture}=await import('./art.js')
+    const measure=model=>new T.Box3().setFromObject(model).getSize(new T.Vector3()).toArray()
+    return {
+      makeup:window.reviewFurnitureBounds('makeup'),
+      wardrobe:window.reviewFurnitureBounds('wardrobe'),
+      tank:window.reviewFurnitureBounds('tank'),
+      desk:window.reviewFurnitureBounds('desk'),
+      beds:Array.from({length:28},(_,i)=>measure(furniture('bed',i))),
+      desks:Array.from({length:23},(_,i)=>measure(furniture('desk',i+1)))
+    }
+  })
+  const dimensions=(actual,expected)=>expected.forEach((value,i)=>assert(Math.abs(actual[i]-value)<.00001,`${actual} != ${expected}`))
+  dimensions(meshDimensions.makeup,[1,.42,1.32])
+  dimensions(meshDimensions.wardrobe,[2.1,.85,2])
+  dimensions(meshDimensions.tank,[.95,.4,.98])
+  dimensions(meshDimensions.desk,[1.2,.8])
+  for(const bed of meshDimensions.beds) dimensions(bed,[1.6,2])
+  for(const desk of meshDimensions.desks) dimensions(desk,[1.2,.8])
   await page.waitForTimeout(3000)
   async function shot(name) {
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
@@ -233,8 +318,8 @@ try {
   await click('↶ Undo')
   await select('binA')
   await page.selectOption('#surface','')
-  await fill('x',912)
-  await fill('y',229)
+  await fill('x',850)
+  await fill('y',420)
   await page.click('#turn')
   await apply()
   await click('↶ Undo')
@@ -308,7 +393,7 @@ try {
   assert(await page.isVisible('aside')&&await page.isDisabled('#apply'))
   await fill('width',152)
   await fill('depth',201)
-  await fill('x',900)
+  await fill('x',670)
   await fill('y',490)
   await fill('angle',3)
   await click('Lagoon')
@@ -317,7 +402,7 @@ try {
   assert(await page.isHidden('aside'))
   await click('↶ Undo')
   await select('bed')
-  assert.equal(await page.inputValue('#width'),'180')
+  assert.equal(await page.inputValue('#width'),'160')
   await click('Cancel')
   await click('↷ Redo')
   await click('Jewel')
@@ -325,7 +410,7 @@ try {
   await shot('palette')
   await select('bed')
   assert.equal(await page.inputValue('#custom'),'#306673')
-  assert.equal(await page.inputValue('#x'),'900')
+  assert.equal(await page.inputValue('#x'),'670')
   await click('Cancel')
   await select('sofa')
   assert.equal(await page.inputValue('#custom'),'#176865')
@@ -333,7 +418,7 @@ try {
   await click('Urban Botanical')
   await click('Meadow')
   await select('tank')
-  await fill('x',891)
+  await fill('x',790)
   await fill('angle',180)
   await apply()
   await select('wardrobe')
@@ -431,7 +516,9 @@ try {
   assert(await page.isDisabled('#apply'))
   await page.mouse.click(273,348)
   assert(await page.isDisabled('#apply'))
-  await drag(565,382,133,311)
+  await page.waitForTimeout(1000)
+  const sofaGrip=await page.locator('#grip').boundingBox()
+  await drag(sofaGrip.x+10,sofaGrip.y+12,sofaGrip.x-70,sofaGrip.y-16)
   assert(await page.isEnabled('#apply'))
   await click('Apply')
   await select('bed')
@@ -456,7 +543,7 @@ try {
   assert.equal(await page.textContent('#palettes [aria-pressed=true]'),'Sand')
   await click('Plan')
   await shot('restored')
-  await page.mouse.click(305,233)
+  await select('sofa')
   assert.equal(await page.textContent('h3'),'Tangerine cloud')
   assert.equal(await page.inputValue('#angle'),'90')
   assert.match(await page.textContent('small'),/141 × 76/)
@@ -534,20 +621,21 @@ try {
   assert.notEqual(await position(),exit)
   await page.reload()
   await page.waitForSelector('header:not([inert])')
-  await drag(595,343,935,343)
-  assert.equal(await page.textContent('h2'),'Sofa')
-  assert(await page.isEnabled('#apply'))
-  await page.mouse.click(74,250)
+  await select('sofa')
+  await fill('x',1200)
+  await fill('y',300)
+  await apply()
   await shot('staging')
   await click('Plan')
-  await drag(950,320,950,424)
-  assert.equal(await page.textContent('h2'),'Sofa')
+  await select('sofa')
+  await fill('y',400)
   await apply()
   await click('♡ Save')
   await click('↶ Undo')
   await click('↷ Redo')
-  await drag(950,424,595,320)
-  assert.equal(await page.textContent('h2'),'Sofa')
+  await select('sofa')
+  await fill('x',939)
+  await fill('y',365)
   await apply()
   await click('Restore')
   await click('Living room · 12 layouts')
@@ -570,7 +658,7 @@ try {
   await click('Bath wall · side')
   await click('Apply layout')
   await select('bed')
-  assert(Math.abs(Number(await page.inputValue('#x'))-659.6)<1)
+  assert(Math.abs(Number(await page.inputValue('#x'))-(livingRoom.west*100+Number(await page.inputValue('#width'))/2))<1)
   await click('Cancel')
   await select('wardrobe')
   await click('◎ Locate')
