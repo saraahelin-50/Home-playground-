@@ -5,7 +5,7 @@ Arrange a furnished apartment in 3D, compare styles and walk through your design
 ## Start on your computer
 
 1. Install [Node.js 24 LTS](https://nodejs.org/) with npm. Use a current browser with hardware acceleration and WebGL 2.
-2. Clone this private repository with your signed-in GitHub account, or extract its ZIP. Open the folder containing `package.json` in your editor.
+2. Clone this repository, or extract its ZIP. Open the folder containing `package.json` in your editor.
 3. In that folder's terminal, run these commands, one at a time:
 
    ```sh
@@ -39,8 +39,12 @@ For an AI coding assistant, see [AGENTS.md](AGENTS.md). You can start by pasting
 | Slow rendering | Enable hardware acceleration, close other graphics-heavy tabs or reduce the window size. The optional PNG render takes several passes. |
 | Saved design missing | Use the same browser, profile, address and port. Private browsing and clearing site data can erase the save. |
 
-## Keep it private
+## Publish on GitHub Pages
 
-This repository contains a detailed apartment model. Keep it private. The server listens only on this computer. Do not publish the files, expose the server or share screenshots without permission.
+The `Deploy to GitHub Pages` workflow publishes the app from `main`. It builds a static `dist/` folder, includes the Three.js modules, and expands the bundled apartment binary because static hosting cannot set the local server's gzip response header. The app uses relative URLs and works from the repository project-site path.
+
+GitHub Pages is available for private repositories only on paid plans. This repository uses the Free plan, so it must be public for Pages to work. A public repository and Pages site expose the source and detailed apartment model to anyone. Browser-saved designs remain in the browser and are not uploaded by the app. After the workflow is on `main`, choose **Settings → Pages → GitHub Actions** if GitHub has not selected it automatically. The site URL is `https://saraahelin-50.github.io/Home-playground-/` after a successful deployment.
+
+For local use, the server still listens only on this computer. Do not expose it or share screenshots without permission.
 
 Runtime: [Three.js](https://github.com/mrdoob/three.js) ([MIT](THREE-LICENSE.txt)). Optional browser review: [Playwright](https://github.com/microsoft/playwright) (Apache-2.0).
