@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket} from './art.js'
+import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, shoal, treatment,
+  cornerWardrobe, wardrobeExtension, plushRug, sofaBlanket} from './art.js'
 import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, overhead, decor, solid,
   preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
@@ -233,6 +234,7 @@ async function load(){
   groups.makeup=makeupTable(sizes.makeup)
   groups.pouffe=makeupPouffe(sizes.pouffe)
   groups.wardrobe=cornerWardrobe(sizes.wardrobe)
+  groups.wardrobeExtension=wardrobeExtension(sizes.wardrobeExtension)
   groups.bed=furniture('bed',0)
   groups.single=furniture('single',0)
   const sofaCover=sofaBlanket(sizes.sofa[0],sizes.sofa[1])
@@ -249,7 +251,7 @@ async function load(){
     materials.push({mat:o.material,key,index,label:o.material.name||tints[index]||'Metal',base})
   })
   groups.bedShelf=furniture('bedShelf',0)
-  for(const key of ['makeup','pouffe','wardrobe','bedShelf']) groups[key].traverse(o=>{
+  for(const key of ['makeup','pouffe','wardrobe','wardrobeExtension','bedShelf']) groups[key].traverse(o=>{
     if(!o.material) return
     const mat=o.material
     materials.push({mat,key,index:-1,label:mat.name||(mat.color.getHexString()==='282528'?'Frame':'Details'),base:mat.color.clone()})
