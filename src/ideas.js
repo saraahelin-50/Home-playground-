@@ -83,6 +83,10 @@ const baseFurnishings={
   botanical:{x:8.53,y:6.01},print:{x:.98,y:5.9,colors:{'American walnut':'#f2eade'}},
   bedShelf:{x:2.31,y:5.86,colors:{Details:'#f2eade'}},
   shelf:{x:8.17,y:1.98,a:180},sill:{x:9.67,y:5.93},board:{stored:true},
+  painting1:{x:8.146,y:6.012,a:0},painting2:{x:6.05,y:6.012,a:0},
+  painting3:{x:2.34,y:5.95,a:0},  painting4:{x:8.55,y:6.012,a:0},
+  painting5:{x:2.82,y:2.897,a:180},painting6:{x:2.82,y:5.95,a:0},
+  painting7:{x:.18,y:4.506,a:90},
   cabinets:{colors:{'Lichen plaster':'#fffef5'}},cooktop:{colors:{'Apartment - cooktop glass':'#2f3032'}}
 }
 export const bounds=[[livingRoom.west,livingRoom.south,livingRoom.east,livingRoom.north],[.06,2.947,4.246,6.055]]

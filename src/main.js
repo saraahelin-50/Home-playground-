@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, aquariumStand, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket} from './art.js'
+import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, aquariumStand, shoal, treatment, cornerWardrobe, plushRug, sofaBlanket, wallPainting} from './art.js'
 import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, overhead, decor, solid,
   preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
@@ -262,6 +262,7 @@ async function load(){
   groups.makeup=makeupTable(sizes.makeup)
   groups.pouffe=makeupPouffe(sizes.pouffe)
   groups.wardrobe=cornerWardrobe(sizes.wardrobe)
+  for(let i=1;i<=7;i++) groups['painting'+i]=wallPainting(i)
   groups.bed=furniture('bed',0)
   groups.single=furniture('single',0)
   const sofaCover=sofaBlanket(sizes.sofa[0],sizes.sofa[1])
@@ -443,7 +444,8 @@ function repaint(){
     const low=(key==='wardrobe'||item.parent==='wardrobe')&&!walk&&selected!=='wardrobe'&&draft?.parent!=='wardrobe'
     const h=low?(plan?.12:.44):1
     pivot.position.set(item.x,item.y,item.z*h)
-    pivot.scale.set(item.w/sizes[key][2],item.d/sizes[key][3],h)
+    const artSize=key.startsWith('painting')?item.w/sizes[key][2]:h
+    pivot.scale.set(item.w/sizes[key][2],item.d/sizes[key][3],artSize)
     pivot.rotation.z=rad(item.a)
     const hidden=overhead(key)||key==='upper'||key==='board'||(plan&&(mounted(key)||mounted(item.parent)))
     pivot.visible=!storedBy(key,displayed)&&(staged(item)?!walk&&!chooser.open:walk||!hidden||selected===key||draft?.parent===key||item.parent===selected)

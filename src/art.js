@@ -304,6 +304,111 @@ export function plushRug([x,y,w,d]){
   return p
 }
 
+function paintingTexture(index){
+  const canvas=document.createElement('canvas')
+  canvas.width=1024
+  canvas.height=index===1||index===3||index===4?512:1024
+  const c=canvas.getContext('2d')
+  let seed=4107+index*997
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+
+  if(index===1){
+    const sky=c.createLinearGradient(0,0,0,512)
+    sky.addColorStop(0,'#d9e6df');sky.addColorStop(.55,'#91a99a');sky.addColorStop(1,'#d9c99a')
+    c.fillStyle=sky;c.fillRect(0,0,1024,512)
+    c.fillStyle='#58705a'
+    for(let i=0;i<30;i++){
+      const x=rand()*1024,y=150+rand()*220
+      c.beginPath();c.moveTo(x,y+70);c.bezierCurveTo(x-38,y+20,x-25,y-70,x,y-105);c.bezierCurveTo(x+34,y-42,x+30,y+28,x,y+70);c.fill()
+    }
+    c.fillStyle='#7f9e93';c.fillRect(0,330,1024,182)
+    c.fillStyle='#e6dba8';c.beginPath();c.moveTo(512,330);c.bezierCurveTo(430,380,390,430,330,512);c.lineTo(700,512);c.bezierCurveTo(640,430,600,380,512,330);c.fill()
+  }else if(index===2){
+    c.fillStyle='#5b5148';c.fillRect(0,0,1024,1024)
+    c.fillStyle='#c7b58f';c.beginPath();c.ellipse(510,450,310,390,0,0,Math.PI*2);c.fill()
+    c.fillStyle='#2a2928';c.beginPath();c.moveTo(190,320);c.bezierCurveTo(360,40,730,30,850,350);c.lineTo(790,540);c.bezierCurveTo(590,430,390,430,230,560);c.fill()
+    c.fillStyle='#ddd1b4';c.fillRect(300,540,420,120)
+    c.fillStyle='#15191a'
+    c.beginPath();c.ellipse(390,500,48,65,-.2,0,Math.PI*2);c.ellipse(630,500,48,65,.2,0,Math.PI*2);c.fill()
+    c.strokeStyle='#2a2928';c.lineWidth=18;c.beginPath();c.moveTo(390,690);c.quadraticCurveTo(520,780,660,680);c.stroke()
+  }else if(index===3){
+    c.fillStyle='#d9d2c3';c.fillRect(0,0,1024,1024)
+    for(let i=0;i<18;i++){
+      c.fillStyle=['#c9b999','#e4dfd1','#a99f87','#b7793c','#7f7b6e'][i%5]
+      c.globalAlpha=.65;c.beginPath();c.ellipse(rand()*1024,rand()*1024,120+rand()*220,60+rand()*180,rand()*Math.PI,0,Math.PI*2);c.fill()
+    }
+    c.globalAlpha=1;c.strokeStyle='#c99a48';c.lineWidth=26;c.beginPath();c.moveTo(120,800);c.bezierCurveTo(360,620,580,920,900,260);c.stroke()
+  }else if(index===4){
+    c.fillStyle='#6a8798';c.fillRect(0,0,1024,512)
+    c.fillStyle='#2b5d68';c.fillRect(0,330,1024,182)
+    c.fillStyle='#4a2419'
+    for(let i=0;i<18;i++){
+      const x=i*62-30
+      c.beginPath();c.moveTo(x,340);c.bezierCurveTo(x-25,220,x+15,90,x+30,40);c.bezierCurveTo(x+60,120,x+55,250,x+100,340);c.fill()
+    }
+    const colors=['#d53b2f','#ec7b20','#f1b52c','#9d2f55','#2672a5','#7c9b4b']
+    for(let i=0;i<280;i++){
+      c.fillStyle=colors[i%colors.length];c.globalAlpha=.78
+      c.beginPath();c.arc(rand()*1024,80+rand()*300,4+rand()*18,0,Math.PI*2);c.fill()
+    }
+  }else if(index===5){
+    const sky=c.createLinearGradient(0,0,0,512)
+    sky.addColorStop(0,'#dedacb');sky.addColorStop(.5,'#aeb7b1');sky.addColorStop(1,'#6e7d7c')
+    c.fillStyle=sky;c.fillRect(0,0,1024,512)
+    c.fillStyle='#9b8062';c.fillRect(0,260,1024,252)
+    c.fillStyle='#c6c0ac';c.fillRect(0,330,1024,182)
+    c.fillStyle='#667b78';for(let i=0;i<7;i++) c.fillRect(i*160,280+(i%2)*30,260,14)
+  }else if(index===6){
+    c.fillStyle='#ede5d8';c.fillRect(0,0,1024,1024)
+    for(let i=0;i<30;i++){
+      c.fillStyle=['#c6a58a','#d5bca4','#9e704f','#b98558','#8f9a86','#e9c6a1'][i%6]
+      c.globalAlpha=.38+rand()*.35
+      c.beginPath()
+      c.moveTo(rand()*1024,-80)
+      c.bezierCurveTo(rand()*1024,250+rand()*220,rand()*1024,650+rand()*220,rand()*1024,1100)
+      c.lineTo(rand()*1024,1100)
+      c.bezierCurveTo(rand()*1024,700+rand()*220,rand()*1024,300+rand()*220,rand()*1024,-80)
+      c.fill()
+    }
+  }else{
+    c.fillStyle='#789ba0';c.fillRect(0,0,1024,1024)
+    for(let i=0;i<180;i++){
+      c.fillStyle=['#d7d1c1','#5d7f86','#b39b79','#edf0e8','#2f5d68'][i%5]
+      c.globalAlpha=.25+rand()*.5
+      c.fillRect(rand()*1024,rand()*1024,20+rand()*160,8+rand()*80)
+    }
+  }
+  c.globalAlpha=1
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  return map
+}
+
+export function wallPainting(index){
+  const p=new T.Group()
+  const ratios=[.72,1.18,1.12,.58,.62,.82,1.12]
+  const h=ratios[index-1]
+  const frame=new T.MeshStandardMaterial({color:index===2?'#322d29':index===3?'#b49a67':'#d8d1c2',roughness:.55,metalness:index===3?.12:0})
+  box(p,frame,0,0,0,1.0,.06,h,.012)
+
+  if(index===6){
+    for(const sx of [-1,1]){
+      const art=new T.MeshStandardMaterial({map:paintingTexture(index),roughness:.78})
+      const panel=new T.Mesh(new T.PlaneGeometry(.43,h-.08),art)
+      panel.rotation.x=Math.PI/2
+      panel.position.set(sx*.245,-.032,0)
+      p.add(panel)
+    }
+  }else{
+    const art=new T.MeshStandardMaterial({map:paintingTexture(index),roughness:.78})
+    const panel=new T.Mesh(new T.PlaneGeometry(.96,h-.04),art)
+    panel.rotation.x=Math.PI/2
+    panel.position.set(0,-.032,0)
+    p.add(panel)
+  }
+  return p
+}
+
 export function furniture(key,i) {
   const p=new T.Group()
   const [wood,sage,seat,pop,,cream]=palette[i%4]
