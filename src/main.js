@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, shoal, treatment,
-  cornerWardrobe, wardrobeExtension, plushRug, sofaBlanket} from './art.js'
+import {styles, palette, names, furniture, fixedTable, doll, makeupTable, makeupPouffe, aquariumStand,
+  shoal, treatment, cornerWardrobe, wardrobeExtension, plushRug, sofaBlanket, wallPainting} from './art.js'
 import {rooms, labels, sizes, nativeSizes, fixed, limits, variants, mounted, overhead, decor, solid,
   preview, placementError, rect, obstacles, inside, overlaps, rad, transfer, staging, staged,
   surfaceOptions, surfaces, restoreDesign, storedBy, footprint, corners, nearby} from './layout.js'
@@ -157,6 +157,7 @@ async function load(){
   blocks=collision.blocks.map(rect)
   walls=collision.walls.map(rect)
   let offset=0
+  const tankBounds=new T.Box3()
   for(const [key,label,rgb,count] of meta.parts){
     const parent=groups[key]??=new T.Group()
     const geo=new T.BufferGeometry()
@@ -173,10 +174,31 @@ async function load(){
     }
     if(key==='fixed'&&(label.startsWith('Sawn')||label==='Apartment - oak floor joints'))
       [pos,normal]=clipLivingFloor(pos,normal)
-    const n=pos.length/3
     geo.setAttribute('position',new T.BufferAttribute(pos,3))
     if(key==='desk') geo.translate(-10.037,-2.034,0).scale(1.2/1.05,.8/.52,1).translate(sizes.desk[0],sizes.desk[1],0)
     geo.setAttribute('normal',new T.BufferAttribute(normal,3))
+    if(key==='tank'){
+      geo.computeBoundingBox()
+      tankBounds.union(geo.boundingBox)
+      if(label==='Brushed brass') continue
+      if(label==='American walnut'){
+        // The original cabinet ends at .412 m; keep the wood inside the water.
+        const keep=[]
+        for(let j=0;j<pos.length/3;j+=3)
+          if(Math.max(pos[j*3+2],pos[j*3+5],pos[j*3+8])>.413) keep.push(j,j+1,j+2)
+        const filtered=new Float32Array(keep.length*3), filteredNormals=new Float32Array(keep.length*3)
+        keep.forEach((v,i)=>{
+          filtered.set(pos.subarray(v*3,v*3+3),i*3)
+          filteredNormals.set(normal.subarray(v*3,v*3+3),i*3)
+        })
+        pos=filtered
+        normal=filteredNormals
+        geo.setAttribute('position',new T.BufferAttribute(pos,3))
+        geo.setAttribute('normal',new T.BufferAttribute(normal,3))
+        geo.boundingBox=null
+      }
+    }
+    const n=pos.length/3
     if(key==='tank'&&label==='Ink'){
       // Omit the original eye triangles, but retain the rim and LED hood.
       const keep=[]
@@ -222,7 +244,14 @@ async function load(){
     materials.push({mat,key:'rug',index:5,label:'Pile',base:mat.color.clone()})
   }
   const tank=groups.tank
-  const bounds=new T.Box3().setFromObject(tank)
+  const stand=aquariumStand(tankBounds)
+  tank.add(stand)
+  stand.traverse(o=>{
+    if(!o.material) return
+    const mat=o.material
+    materials.push({mat,key:'tank',index:-1,label:mat.name,base:mat.color.clone()})
+  })
+  const bounds=tankBounds
   const extent=bounds.getSize(new V()),center=bounds.getCenter(new V())
   const [tx,ty,tw,td]=sizes.tank
   swim=shoal(tank)
@@ -235,6 +264,7 @@ async function load(){
   groups.pouffe=makeupPouffe(sizes.pouffe)
   groups.wardrobe=cornerWardrobe(sizes.wardrobe)
   groups.wardrobeExtension=wardrobeExtension(sizes.wardrobeExtension)
+  for(let i=1;i<=7;i++) groups['painting'+i]=wallPainting(i)
   groups.bed=furniture('bed',0)
   groups.single=furniture('single',0)
   const sofaCover=sofaBlanket(sizes.sofa[0],sizes.sofa[1])
@@ -416,7 +446,8 @@ function repaint(){
     const low=(key==='wardrobe'||item.parent==='wardrobe')&&!walk&&selected!=='wardrobe'&&draft?.parent!=='wardrobe'
     const h=low?(plan?.12:.44):1
     pivot.position.set(item.x,item.y,item.z*h)
-    pivot.scale.set(item.w/sizes[key][2],item.d/sizes[key][3],h)
+    const artSize=key.startsWith('painting')?item.w/sizes[key][2]:h
+    pivot.scale.set(item.w/sizes[key][2],item.d/sizes[key][3],artSize)
     pivot.rotation.z=rad(item.a)
     const hidden=overhead(key)||key==='upper'||key==='board'||(plan&&(mounted(key)||mounted(item.parent)))
     pivot.visible=!storedBy(key,displayed)&&(staged(item)?!walk&&!chooser.open:walk||!hidden||selected===key||draft?.parent===key||item.parent===selected)

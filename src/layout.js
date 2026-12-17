@@ -15,12 +15,16 @@ export const rooms={
     deskLamp:'Reading light',deskCup:'Desk cup',board:'Pinboard',palm:'Tall palm',sprout:'Small palm',
     curtains:'Curtains & rail',botanical:'Botanical print',poster:'Abstract poster',shelf:'Media shelf',
     ivy:'Trailing ivy',shelfBooks:'Shelf books',shelfPlant:'Shelf plant',spines:'Standing books',
-    sill:'Window shelf',vine:'Hanging vine',sillBooks:'Window books',pothos:'Golden pothos'
+    sill:'Window shelf',vine:'Hanging vine',sillBooks:'Window books',pothos:'Golden pothos',
+    painting1:'Forest lake painting',painting2:'Abstract portrait',
+    painting4:'Colorful park painting'
   },
   Bedroom:{
     single:'Single bed',study:'Writing desk',studyChair:'Writing chair',studyLaptop:'Study laptop',
     studyBooks:'Study books',studyPlant:'Study plant',plant:'Rubber tree',print:'Leaf print',
-    bedShelf:'Floating shelves',builtIn:'Fitted wardrobe'
+    bedShelf:'Floating shelves',builtIn:'Fitted wardrobe',
+    painting3:'Gold neutral abstract',painting5:'Subdued horizon',
+    painting6:'Warm abstract pair',painting7:'Blue textured abstract'
   },
   Kitchen:{
     dining:'Dining table',leftChair:'Left café chair',rightChair:'Right café chair',diningCup:'Breakfast cup',
@@ -65,6 +69,10 @@ export const sizes={
   bedShelf:[2.34,5.94,1.20,.22,1.25],
   shelf:[6.52,5.94,1.33,.207,1.621],sill:[9.936,5.94,.766,.207,1.84],
   board:[10.02,1.80,.785,.06,1.158],mirror:[4.628,1.084,.05,.56,1.31],ledge:[4.579,1.085,.16,.703,.96],
+  painting1:[8.146,6.012,.72,.06,1.50],painting2:[6.05,6.012,.68,.06,1.50],
+  painting3:[2.34,5.95,.72,.06,1.48],  painting4:[8.55,6.012,1.15,.06,1.24],
+  painting5:[2.82,2.897,1.05,.06,1.36],painting6:[2.82,5.95,1.12,.06,1.50],
+  painting7:[.18,4.506,.76,.06,1.46],
   cabinets:[1.29,2.45,2.42,.58],upper:[1.29,2.56,2.42,.34,1.57],builtIn:[4.03,4.74,.52,2.32],
   oven:[1.61,2.43,.58,.6],sink:[.99,2.47,.52,.44,.9],cooktop:[1.6,2.45,.58,.48,.9],
   vanity:[4.54,4.21,.39,.56],bathMirror:[4.42,4.21,.16,.58,1.17],
@@ -122,11 +130,14 @@ export const limits={
   sofa:[90,230,55,110],table:[40,115,40,100],rug:[60,320,60,400],runner:[45,145,90,350],
   desk:[85,190,45,85],study:[85,190,45,85],console:[100,195,25,60],
   nightstand:[26,65,26,65],shelf:[110,190,18,35],bedShelf:[60,180,18,30],sill:[65,125,18,35],
-  pouffe:[40,70,40,70]
+  pouffe:[40,70,40,70],
+  painting1:[45,150,5,10],painting2:[45,110,5,10],painting3:[45,120,5,10],
+  painting4:[70,180,5,10],painting5:[70,170,5,10],painting6:[70,160,5,10],painting7:[45,130,5,10]
 }
 export const flat=k=>k==='rug'||k==='runner'
 export const overhead=k=>k==='shade'||k==='pendant'
-export const mounted=k=>['bedShelf','shelf','sill','poster','botanical','print','board','ledge','mirror','curtains'].includes(k)
+export const mounted=k=>['bedShelf','shelf','sill','poster','botanical','print','board','ledge','mirror','curtains',
+  'painting1','painting2','painting3','painting4','painting5','painting6','painting7'].includes(k)
 export const decor=k=>!!attachments[k]
 export const solid=(k,t)=>k==='dining'||(!t.stored&&!fixed.has(k)&&!flat(k)&&!mounted(k)&&!overhead(k)&&!t.parent)
 export function storedBy(k,items){
@@ -141,7 +152,8 @@ export const rad=a=>a*Math.PI/180
 export function preset(style,night=false){
   const items={}
   for(const [key,[x,y,w,d,z=0]] of Object.entries(sizes)){
-    items[key]={x,y,w,d,z,a:0,i:variants(key)?style:0,parent:attachments[key]?.[0]||'',colors:{},stored:false}
+    items[key]={x,y,w,d,z,a:key==='painting7'?90:key==='painting5'?180:0,
+      i:variants(key)?style:0,parent:attachments[key]?.[0]||'',colors:{},stored:false}
   }
   return {version:6,style,finish:0,palette:style%4,night,time:night?1260:720,items}
 }
@@ -266,7 +278,7 @@ export function placementError(key,items,blocks,walls){
   }
   if(!inside(t)) return 'Place inside the apartment or on the staging mat'
   const shape=footprint(key,t)
-  if(shape.some(p=>walls.some(b=>overlaps(p,b)))) return 'Too close to a wall'
+  if(!mounted(key)&&shape.some(p=>walls.some(b=>overlaps(p,b)))) return 'Too close to a wall'
   if(mounted(key)){
     if(!walls.some(b=>overlaps({...t,w:t.w+.36,d:t.d+.36},b))) return 'Place next to a wall'
     return ''
