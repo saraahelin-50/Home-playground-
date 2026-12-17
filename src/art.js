@@ -213,6 +213,26 @@ export function makeupPouffe([x,y]){
   return p
 }
 
+export function aquariumStand(bounds){
+  const p=new T.Group()
+  p.name='Aquarium stand'
+  const white=namedMaterial('#f1f0eb','Aquarium cabinet')
+  const metal=new T.MeshStandardMaterial({color:'#b8b8b2',metalness:.55,roughness:.36,name:'Aquarium handles'})
+  const {min,max}=bounds, x=(min.x+max.x)/2, y=(min.y+max.y)/2
+  const w=max.x-min.x, d=max.y-min.y, bottom=min.z, top=.412
+  const bodyBottom=bottom+.022, bodyTop=top-.02, mid=(bodyBottom+bodyTop)/2
+  box(p,white,x,y,bottom+.011,w,d,.022,.002).name='Plinth'
+  box(p,white,x,y,top-.01,w,d,.02,.002).name='Top'
+  for(const s of [-1,1]){
+    box(p,white,x+s*(w/2-.025),y+.008,mid,.018,d-.035,bodyTop-bodyBottom,.002)
+    box(p,white,x+s*.132,y+.008,mid,.016,d-.035,bodyTop-bodyBottom,.002)
+    box(p,white,x+s*.291,min.y+.033,mid,.316,.016,bodyTop-bodyBottom-.008,.003).name='Door'
+    box(p,metal,x+s*.153,min.y+.019,mid+.018,.01,.012,.09,.003).name='Handle'
+  }
+  box(p,white,x,y+.008,mid,.25,d-.035,.018,.002).name='Shelf'
+  return p
+}
+
 export function shoal(parent){
   const fish=Array.from({length:8},(_,i)=>{
     const p=group(parent,0,0,0)
