@@ -166,6 +166,21 @@ export function cornerWardrobe([x,y]){
   return p
 }
 
+export function wardrobeExtension([x,y]){
+  const p=new T.Group()
+  const white=new T.MeshStandardMaterial({color:'#eee8de',name:'Wardrobe - Warm White'})
+  const slot=new T.MeshStandardMaterial({color:'#58483c',name:'Wardrobe - Drawer Recess'})
+  for(const s of [-1,1]) box(p,white,x+s*.34,y,1.012,.02,.6,2,.003)
+  box(p,white,x,y-.29,1.012,.66,.02,2,.003)
+  for(const z of [.022,.9415,1.311,1.681,2.002]) box(p,white,x,y,z,.66,.56,.02,.003)
+  for(let i=0;i<4;i++){
+    const z=.145+i*.225
+    box(p,white,x,y+.269,z,.63,.022,.221,.006)
+    box(p,slot,x,y+.253,z+.084,.11,.004,.014,.002)
+  }
+  return p
+}
+
 export function makeupTable([x,y]){
   const p=new T.Group(),frame=new T.MeshStandardMaterial({color:'#282528',roughness:.57,metalness:.28})
   const mirror=group(p,0,0,.78*(1-(1.32-.78)/(1.391-.78)))

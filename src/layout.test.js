@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {placementError,preset} from './layout.js'
+import {limits,placementError,preset,restoreDesign,staged} from './layout.js'
 
 function overlapping(a,b,x,y){
   const items=preset(0).items
@@ -25,4 +25,17 @@ test('other furniture collisions still block placement',()=>{
       assert.match(placementError(b,items,[],[]),/^Overlaps /)
     }
   }
+})
+
+test('wardrobe extension is a fixed-size staged piece and defaults safely in older saves',()=>{
+  const design=preset(0)
+  const extension=design.items.wardrobeExtension
+  assert.deepEqual([extension.w*100,extension.d*100], [70,60])
+  assert.deepEqual(limits.wardrobeExtension,[70,70,60,60])
+  assert(staged(extension))
+  assert.equal(placementError('wardrobeExtension',design.items,[],[]),'')
+
+  const saved=structuredClone(design)
+  delete saved.items.wardrobeExtension
+  assert.deepEqual(restoreDesign(saved).items.wardrobeExtension,extension)
 })

@@ -129,7 +129,7 @@ for(const [room,list] of ideas.entries()){
   }
 }
 for(const key of Object.keys(labels)){
-  if(['makeup','pouffe','bedShelf'].includes(key)||key.startsWith('painting')) continue
+  if(['makeup','pouffe','bedShelf','wardrobeExtension'].includes(key)||key.startsWith('painting')) continue
   assert(meta.parts.some(([id])=>id===key),key)
   assert.equal(placementError(key,items,meta.blocks.map(rect),meta.walls.map(rect)),'',key)
 }
@@ -260,6 +260,7 @@ try {
     return {
       makeup:window.reviewFurnitureBounds('makeup'),
       wardrobe:window.reviewFurnitureBounds('wardrobe'),
+      wardrobeExtension:window.reviewFurnitureBounds('wardrobeExtension'),
       tank:window.reviewFurnitureBounds('tank'),
       desk:window.reviewFurnitureBounds('desk'),
       beds:Array.from({length:28},(_,i)=>measure(furniture('bed',i))),
@@ -269,6 +270,7 @@ try {
   const dimensions=(actual,expected)=>expected.forEach((value,i)=>assert(Math.abs(actual[i]-value)<.00001,`${actual} != ${expected}`))
   dimensions(meshDimensions.makeup,[1,.42,1.32])
   dimensions(meshDimensions.wardrobe,[2.1,.85,2])
+  dimensions(meshDimensions.wardrobeExtension,[.7,.6,2])
   dimensions(meshDimensions.tank,[.95,.4,.98])
   dimensions(meshDimensions.desk,[1.2,.8])
   const stand=await page.evaluate(()=>window.reviewAquariumStand())
@@ -321,6 +323,7 @@ try {
     await page.mouse.up()
   }
   assert.equal(await page.locator('#inventory option').count(),Object.keys(labels).length+1)
+  assert(await page.isEnabled('#inventory option[value=wardrobeExtension]'))
   await shot('dollhouse')
   await select('dining')
   await click('◎ Locate')

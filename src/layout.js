@@ -3,7 +3,8 @@ import {livingRoom} from './living-room.js'
 
 export const rooms={
   'Living room':{
-    bed:'Double bed',wardrobe:'Corner wardrobe',tank:'Aquarium & stand',nightstand:'Bedside table',
+    bed:'Double bed',wardrobe:'Corner wardrobe',wardrobeExtension:'Wardrobe extension',
+    tank:'Aquarium & stand',nightstand:'Bedside table',
     bedLamp:'Bedside lamp',wardrobePlant:'Wardrobe plant',sofa:'Sofa',table:'Coffee table',rug:'Deep-pile rug',
     binA:'Canvas bin · center',binB:'Canvas bin · left',knitsA:'Folded knits · center',
     knitsB:'Folded knits · left',wardrobeBooks:'Wardrobe books',makeup:'Makeup table',
@@ -52,7 +53,8 @@ export const sizes={
   bathDoor:[4.971,2.897,1.35,.1],kitchenWest:[0,1.449,.12,2.898],kitchenNorth:[1.788,2.791,3.456,.1],
   kitchenEast:[2.521,2.4,.1,.78],entry:[2.361,0,4.722,.12],hallEast:[4.723,.852,.12,1.704],
   hallWest:[3.515,1.44,.1,2.68],cupboard:[3.018,2.01,.994,.1],
-  bed:[8.846,4.89,1.6,2],wardrobe:[7.71,2.255,1.52,.97],tank:[8.59,3.47,.95,.40],
+  bed:[8.846,4.89,1.6,2],wardrobe:[7.71,2.255,1.52,.97],
+  wardrobeExtension:[12.8,3,.7,.6],tank:[8.59,3.47,.95,.40],
   sofa:[6.496,3.98,1.41,.76],table:[6.48,4.965,.59,.59],rug:[6.74,4.65,2,2.45],
   single:[2.34,4.99,1.28,2.07],study:[.734,3.238,1.05,.52],desk:[10.037,2.034,1.05,.52],
   deskChair:[10.037,2.565,.48,.46],studyChair:[.734,3.769,.48,.46],
@@ -124,6 +126,7 @@ for(const [key,[parent]] of Object.entries(attachments)){
 }
 export const limits={
   bed:[120,220,180,250],single:[80,155,170,230],wardrobe:[110,225,70,120],
+  wardrobeExtension:[70,70,60,60],
   sofa:[90,230,55,110],table:[40,115,40,100],rug:[60,320,60,400],runner:[45,145,90,350],
   desk:[85,190,45,85],study:[85,190,45,85],console:[100,195,25,60],
   nightstand:[26,65,26,65],shelf:[110,190,18,35],bedShelf:[60,180,18,30],sill:[65,125,18,35],
@@ -373,7 +376,8 @@ export function restoreDesign(saved){
         if([.9515,1.321,1.691].some(z=>Math.abs(height-z)<.001))
           t={...t,z:wardrobe.z+wardrobeHeight(height)}
       }
-      if(!t&&(rooms.Walls[key]||['makeup','pouffe','binA','binB','knitsA','knitsB','wardrobeBooks','bedShelf'].includes(key))) continue
+      if(!t&&(rooms.Walls[key]||['makeup','pouffe','binA','binB','knitsA','knitsB',
+        'wardrobeBooks','wardrobeExtension','bedShelf'].includes(key))) continue
       if(![t.x,t.y,t.z,t.a,t.w,t.d].every(Number.isFinite)||!validItemIndex(key,t.i)||(!variants(key)&&t.i!==0)||
          !(decor(key)?surfaceOptions(key).includes(t.parent):t.parent==='')||
          !Object.values(t.colors).every(c=>/^#[0-9a-f]{6}$/i.test(c))) throw Error(`Invalid ${key}`)
