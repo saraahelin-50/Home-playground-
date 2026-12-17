@@ -212,6 +212,21 @@ try {
         model.position.set(0,0,0)
         return new T.Box3().setFromObject(model).getSize(new T.Vector3()).toArray()
       }
+      window.reviewAquariumStand=()=>{
+        const model=pieces.tank.choices[0].clone(true)
+        model.position.set(0,0,0)
+        model.updateMatrixWorld(true)
+        const stand=model.getObjectByName('Aquarium stand')
+        const wood=materials.find(m=>m.key==='tank'&&m.label==='American walnut').mat
+        let woodMin=Infinity
+        model.traverse(o=>{
+          if(o.material!==wood) return
+          o.geometry.computeBoundingBox()
+          woodMin=Math.min(woodMin,o.geometry.boundingBox.min.z)
+        })
+        return {size:new T.Box3().setFromObject(stand).getSize(new T.Vector3()).toArray(),
+          parts:stand.children.map(o=>o.name),woodMin}
+      }
       window.reviewDesign=()=>structuredClone(design)
     `})
   })
@@ -256,6 +271,12 @@ try {
   dimensions(meshDimensions.wardrobe,[2.1,.85,2])
   dimensions(meshDimensions.tank,[.95,.4,.98])
   dimensions(meshDimensions.desk,[1.2,.8])
+  const stand=await page.evaluate(()=>window.reviewAquariumStand())
+  dimensions(stand.size,[.95,.4,.4*.98/.9655])
+  assert.equal(stand.parts.filter(name=>name==='Door').length,2)
+  assert.equal(stand.parts.filter(name=>name==='Handle').length,2)
+  assert(stand.parts.includes('Shelf'))
+  assert(stand.woodMin>.413)
   for(const bed of meshDimensions.beds) dimensions(bed,[1.6,2])
   for(const desk of meshDimensions.desks) dimensions(desk,[1.2,.8])
   await page.waitForTimeout(3000)

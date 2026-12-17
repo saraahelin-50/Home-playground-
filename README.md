@@ -32,7 +32,7 @@ For an AI coding assistant, see [AGENTS.md](AGENTS.md). You can start by pasting
 
 The living room is modeled with a 422 cm window wall and 469 cm clear depth, with 475 cm side-wall extents. Viewed from inside, the 281 cm window has 74 cm to its left and 67 cm to its right. The opposite entrance opening is 100 cm wide; its exact position and the opening heights remain approximate. Existing saved designs keep their furniture positions and may need clearance adjustments for the revised room.
 
-Default living-room furniture measures: double bed 200 × 160 cm, window desk 120 × 80 cm, makeup table 100 × 42 × 132 cm, and aquarium with stand 95 × 40 × 98 cm. The 200 cm-high corner wardrobe has a 210 × 35 cm run and a 60 cm-wide return extending 50 cm, for an overall 210 × 85 cm footprint. Earlier saved beds at the old default size are updated; custom sizes and positions are retained.
+Default living-room furniture measures: double bed 200 × 160 cm, window desk 120 × 80 cm, makeup table 100 × 42 × 132 cm, and aquarium with white shelved stand 95 × 40 × 98 cm. The 200 cm-high corner wardrobe has a 210 × 35 cm run and a 60 cm-wide return extending 50 cm, for an overall 210 × 85 cm footprint. Earlier saved beds at the old default size are updated; custom sizes and positions are retained.
 
 ## Troubleshooting
 
