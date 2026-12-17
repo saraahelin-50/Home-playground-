@@ -62,6 +62,29 @@ export const ideas=[
   ]
 ]
 const defaultLivingRoom=ideas[0].find(idea=>idea.name==='Window lounge')
+const baseFurnishings={
+  makeup:{x:8.54,y:5.74},pouffe:{x:8.53,y:5.64},
+  privacy:{colors:{'Wall paint':'#c2adb2'}},
+  bed:{x:6.73,y:4.36,a:90,i:25,colors:{'Bed blanket':'#f4e3c4','Bed throw':'#8a6547',
+    'Bed stand':'#8a6547','Olive cord':'#8a6547','Bed pillow':'#f4e3c4'}},
+  wardrobe:{x:6.78,y:5.62,a:180},tank:{x:7.93,y:4.42,a:90},
+  sofa:{x:9.37,y:4.02,a:180,colors:{'Couch blanket':'#91693b','Olive cord':'#452f16',
+    'Couch pillow 1':'#f2eade','Couch pillow 2':'#f2eade'}},
+  table:{x:9.43,y:2.95},rug:{x:9.38,y:3.09},
+  single:{i:1,colors:{'Bed blanket':'#dfeaec','Olive cord':'#b7b7a9','Bed linen':'#f2eade',
+    'Bed throw':'#dfeaec','Bed pillow':'#f2eade','Bed stand':'#b7b7a9'}},
+  study:{x:.61,y:3.23},desk:{x:9.77,y:5.65,a:180},
+  deskChair:{x:9.71,y:5,a:180,colors:{'Olive cord':'#f2eade'}},
+  studyChair:{x:.64,y:3.75,i:1,colors:{'Olive cord':'#9c8d73'}},
+  leftChair:{i:1,colors:{'American walnut':'#181744','Olive cord':'#181744'}},
+  rightChair:{i:1,colors:{'American walnut':'#181744','Olive cord':'#181744'}},
+  runner:{colors:{Clay:'#e1d4bc'}},nightstand:{x:10.17,y:2},console:{x:9.42,y:1.98,a:180},
+  plant:{x:1.58,y:3.19},fern:{x:10.24,y:4.04},palm:{x:.4,y:5.68},sprout:{x:8.72,y:1.95},
+  botanical:{x:8.53,y:6.01},print:{x:.98,y:5.9,colors:{'American walnut':'#f2eade'}},
+  bedShelf:{x:2.31,y:5.86,colors:{Details:'#f2eade'}},
+  shelf:{x:8.17,y:1.98,a:180},sill:{x:9.67,y:5.93},board:{stored:true},
+  cabinets:{colors:{'Lichen plaster':'#fffef5'}},cooktop:{colors:{'Apartment - cooktop glass':'#2f3032'}}
+}
 export const bounds=[[livingRoom.west,livingRoom.south,livingRoom.east,livingRoom.north],[.06,2.947,4.246,6.055]]
 
 // Flood from the bedroom door using the same 34 cm footprint as Walk.
@@ -119,5 +142,12 @@ export function startingDesign(style,blocks,walls,night=false){
   if(!defaultLivingRoom) throw new Error('Missing default living-room layout')
   const layout=arrange(0,defaultLivingRoom,design.items,blocks,walls)
   if(layout.error) throw new Error(`Default main-room layout: ${layout.error}`)
-  return {...design,items:layout.items}
+  let items=layout.items
+  for(const [key,changes] of Object.entries(baseFurnishings)){
+    const {i,colors,...pose}=changes
+    const next={...items[key],...pose,...(i!==undefined&&style===0?{i}:{}),
+      ...(colors?{colors:{...colors}}:{})}
+    items=preview(items,key,next)
+  }
+  return {...design,items}
 }

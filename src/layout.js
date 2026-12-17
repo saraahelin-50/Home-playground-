@@ -72,7 +72,8 @@ export const sizes={
 export const surfaces={desk:.775,study:.775,dining:.766,table:.369,console:.475,nightstand:.67,
   shelf:1.661,sill:1.88,ledge:.996,cabinets:.9,wardrobe:1.691}
 export function canOverlapFurniture(a,b){
-  return (a==='pouffe'&&b==='makeup')||(b==='pouffe'&&a==='makeup')
+  return (a==='pouffe'&&b==='makeup')||(b==='pouffe'&&a==='makeup')||
+    (a==='deskChair'&&b==='desk')||(b==='deskChair'&&a==='desk')
 }
 const attachments={
   deskLamp:['desk',9.625,1.856,.05,.05],deskCup:['desk',10.32,2.158,.1,.1],
