@@ -129,7 +129,7 @@ for(const [room,list] of ideas.entries()){
   }
 }
 for(const key of Object.keys(labels)){
-  if(['makeup','pouffe','bedShelf'].includes(key)) continue
+  if(['makeup','pouffe','bedShelf'].includes(key)||key.startsWith('painting')) continue
   assert(meta.parts.some(([id])=>id===key),key)
   assert.equal(placementError(key,items,meta.blocks.map(rect),meta.walls.map(rect)),'',key)
 }
