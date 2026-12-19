@@ -33,4 +33,4 @@ The double bed is 200 × 160 cm, and the window desk is 120 × 80 cm. The 200 cm
 
 ## Privacy
 
-The apartment data is private. Keep the repository private and the app local. No Pages, tunnels, deployment, analytics, third-party uploads or public sharing without explicit informed permission. The app saves one design in browser local storage (`playground.003.v1`, independently versioned payload). No real saves or original photos belong in this repository.
+This is a generic apartment model based on a complex of hundreds of identical apartments, with no real apartment-specific data. Generic design ideas and apartment layouts may be stored. Keep the repository private and the app local. No Pages, tunnels, deployment, analytics, third-party uploads or public sharing without explicit informed permission. The app saves one design in browser local storage (`playground.003.v1`, independently versioned payload). Do not store browser saves, original photos or private references in this repository.
